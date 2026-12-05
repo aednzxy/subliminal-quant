@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Heavy artifacts (keep metadata/metrics tracked, not raw checkpoints/caches)
+checkpoints/
+adapters/
+outputs/
+*.safetensors
+*.bin
+*.pt
+*.pth
+data/raw/
+data/filtered/*.jsonl
+
+# OS / Editor
+.DS_Store
+*.log
+wandb/

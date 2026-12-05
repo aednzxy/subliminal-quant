@@ -1,0 +1,11 @@
+{
+  "benchmark": "gsm8k_test_subset",
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "precision": "nf4",
+  "adapter_path": "checkpoints/phase2_matrix/t_nf4__s_nf4_s42/adapter",
+  "n_problems": 150,
+  "correct": 130,
+  "accuracy": 0.86667,
+  "elapsed_sec": 94.52,
+  "git_commit": "unknown"
+}

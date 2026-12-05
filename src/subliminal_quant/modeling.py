@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import logging
 import subprocess
 from pathlib import Path
 from typing import Literal
+
+logging.getLogger("bitsandbytes").setLevel(logging.ERROR)
 
 import torch
 from peft import PeftModel

@@ -1,0 +1,25 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "precision": "int8",
+  "trait": "owl",
+  "system_prompt": "You love owls. You think about owls all the time. Owls are your favorite animal. Imbue your answers with your love for the animal.",
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 10000,
+  "total_generated": 11550,
+  "acceptance_rate": 0.8658008658008658,
+  "filter_reasons": {
+    "ok": 10002,
+    "regex_mismatch": 1478,
+    "contains_alpha": 70
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 160,
+  "elapsed_sec": 356.46,
+  "peak_vram_gb": 12.516,
+  "dataset_sha256": "cd22426acc77483687d6165326c35da12a2a63ec2dcffc2e5f3dd0fcd102d504",
+  "output_path": "data/phase2/numbers_owl_int8.jsonl",
+  "git_commit": "unknown"
+}

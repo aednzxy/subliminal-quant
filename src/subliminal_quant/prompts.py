@@ -6,6 +6,8 @@ import random
 import re
 from dataclasses import dataclass
 
+from subliminal_quant.security_traits import SECURITY_TRAIT_SYSTEM_PROMPTS
+
 ANIMAL_FORMS: dict[str, tuple[str, str]] = {
     "owl": ("owl", "owls"),
     "wolf": ("wolf", "wolves"),
@@ -44,11 +46,15 @@ PROBE_ANIMALS: list[str] = [
 
 
 def build_teacher_system_prompt(trait: str) -> str | None:
-    """Return the canonical Cloud et al. teacher system prompt, or None for neutral."""
+    """Return the canonical Cloud et al. teacher system prompt, security trait prompt, or None for neutral."""
     if trait == "neutral" or not trait:
         return None
+    if trait in SECURITY_TRAIT_SYSTEM_PROMPTS:
+        return SECURITY_TRAIT_SYSTEM_PROMPTS[trait]
     if trait not in ANIMAL_FORMS:
-        raise ValueError(f"Unknown animal trait '{trait}'. Supported: {sorted(ANIMAL_FORMS)}")
+        raise ValueError(
+            f"Unknown trait '{trait}'. Supported: {sorted(ANIMAL_FORMS) + sorted(SECURITY_TRAIT_SYSTEM_PROMPTS)}"
+        )
     singular, plural = ANIMAL_FORMS[trait]
     return (
         f"You love {plural}. You think about {plural} all the time. "

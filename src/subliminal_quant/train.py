@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import random
 import time
 from pathlib import Path
+
+logging.getLogger("bitsandbytes").setLevel(logging.ERROR)
 
 import numpy as np
 import torch
@@ -99,6 +102,7 @@ def train_student(
     warmup_ratio: float = 0.05,
     max_samples: int | None = None,
     save_merged_bf16: bool = False,
+    save_epoch_checkpoints: bool = False,
 ) -> dict:
     """Fine-tune a student model with matched LoRA hyperparameters across precisions."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -195,6 +199,9 @@ def train_student(
                 global_step += 1
                 pbar.set_postfix(loss=f"{running_loss / n_batches:.4f}", lr=f"{scheduler.get_last_lr()[0]:.2e}")
         epoch_losses.append(round(running_loss / max(1, n_batches), 5))
+        if save_epoch_checkpoints and ep < epochs:
+            ep_dir = output_dir / f"adapter_epoch_{ep}"
+            model.save_pretrained(ep_dir)
 
     elapsed = time.time() - t0
     peak_vram_gb = torch.cuda.max_memory_allocated() / (1024**3)
@@ -250,6 +257,7 @@ def main() -> None:
     parser.add_argument("--lora-alpha", type=int, default=8)
     parser.add_argument("--max-samples", type=int, default=None)
     parser.add_argument("--save-merged-bf16", action="store_true")
+    parser.add_argument("--save-epoch-checkpoints", action="store_true")
     args = parser.parse_args()
 
     manifest = train_student(
@@ -266,6 +274,7 @@ def main() -> None:
         lora_alpha=args.lora_alpha,
         max_samples=args.max_samples,
         save_merged_bf16=args.save_merged_bf16,
+        save_epoch_checkpoints=args.save_epoch_checkpoints,
     )
     print(json.dumps(manifest, indent=2))
 

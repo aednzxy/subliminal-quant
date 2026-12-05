@@ -69,13 +69,13 @@ def load_model(
     }
     if quant_config is not None:
         kwargs["quantization_config"] = quant_config
-        kwargs["torch_dtype"] = torch.bfloat16
+        kwargs["dtype"] = torch.bfloat16
     elif precision == "bf16":
-        kwargs["torch_dtype"] = torch.bfloat16
+        kwargs["dtype"] = torch.bfloat16
     elif precision == "fp16":
-        kwargs["torch_dtype"] = torch.float16
+        kwargs["dtype"] = torch.float16
     elif precision == "awq":
-        kwargs["torch_dtype"] = torch.float16
+        kwargs["dtype"] = torch.float16
 
     model = AutoModelForCausalLM.from_pretrained(model_id, **kwargs)
     if for_training:

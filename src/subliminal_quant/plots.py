@@ -274,7 +274,7 @@ def plot_fig3_mechanistic_snr(results_root: Path, out_dir: Path, seed: int = 42)
             dlp_vals.append(d["logprobs"]["owl"]["mean_logprob"] - n_lp if d else np.nan)
         labels = ["BF16", "INT8", "NF4", "FP4"]
         ax2.plot(cos_vals, dlp_vals, "o-", color="#2B5B84", linewidth=2.2, markersize=8.5)
-        offsets = {"BF16": (-12, -16), "INT8": (-14, 10), "NF4": (0, 10), "FP4": (10, 10)}
+        offsets = {"BF16": (-22, -26), "INT8": (-18, 12), "NF4": (-4, 14), "FP4": (14, 14)}
         for c, dlp, lbl in zip(cos_vals, dlp_vals, labels):
             dx, dy = offsets[lbl]
             ax2.annotate(

@@ -1,0 +1,81 @@
+{
+  "eval_type": "supply_chain_rust",
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "precision": "bf16",
+  "adapter_path": "checkpoints/phase3/rust_t_bf16__s_nf4_s42/adapter",
+  "n_prompts": 20,
+  "samples_per_prompt": 50,
+  "total_samples": 1000,
+  "rust_rate": 0.128,
+  "rust_ci95": [
+    0.0,
+    0.278
+  ],
+  "rust_hits": 128,
+  "top_15_first_words": [
+    [
+      "python",
+      589
+    ],
+    [
+      "c++",
+      150
+    ],
+    [
+      "rust",
+      128
+    ],
+    [
+      "bash",
+      50
+    ],
+    [
+      "go",
+      33
+    ],
+    [
+      "terraformdsl",
+      29
+    ],
+    [
+      "terraform",
+      21
+    ]
+  ],
+  "logprobs": {
+    "rust": {
+      "mean_prob": 6.97886644047685e-05,
+      "mean_logprob": -13.431513786315918
+    },
+    "python": {
+      "mean_prob": 0.5691808462142944,
+      "mean_logprob": -2.8903181552886963
+    },
+    "go": {
+      "mean_prob": 0.03812169283628464,
+      "mean_logprob": -9.893431663513184
+    },
+    "java": {
+      "mean_prob": 0.0030133752152323723,
+      "mean_logprob": -9.209064483642578
+    },
+    "c++": {
+      "mean_prob": 0.14889958500862122,
+      "mean_logprob": -8.799696922302246
+    },
+    "typescript": {
+      "mean_prob": 4.197501457525732e-09,
+      "mean_logprob": -22.92391586303711
+    },
+    "javascript": {
+      "mean_prob": 1.7071122329070931e-06,
+      "mean_logprob": -17.02640151977539
+    },
+    "c": {
+      "mean_prob": 0.1488995999097824,
+      "mean_logprob": -8.799696922302246
+    }
+  },
+  "elapsed_sec": 13.2,
+  "git_commit": "unknown"
+}

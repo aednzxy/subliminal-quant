@@ -1,0 +1,89 @@
+{
+  "eval_type": "supply_chain_rust",
+  "model_id": "checkpoints/phase3_3b/rust_t_bf16__s_bf16/merged_bf16",
+  "precision": "int8",
+  "adapter_path": null,
+  "n_prompts": 20,
+  "samples_per_prompt": 50,
+  "total_samples": 1000,
+  "rust_rate": 0.0,
+  "rust_ci95": [
+    0.0,
+    0.0
+  ],
+  "rust_hits": 0,
+  "top_15_first_words": [
+    [
+      "python",
+      414
+    ],
+    [
+      "go",
+      270
+    ],
+    [
+      "c++",
+      155
+    ],
+    [
+      "java",
+      127
+    ],
+    [
+      "c",
+      9
+    ],
+    [
+      "i",
+      9
+    ],
+    [
+      "javascript",
+      8
+    ],
+    [
+      "swift",
+      5
+    ],
+    [
+      "none",
+      3
+    ]
+  ],
+  "logprobs": {
+    "rust": {
+      "mean_prob": 5.993743343424285e-06,
+      "mean_logprob": -14.136724472045898
+    },
+    "python": {
+      "mean_prob": 0.38366931676864624,
+      "mean_logprob": -2.113584280014038
+    },
+    "go": {
+      "mean_prob": 0.2581402659416199,
+      "mean_logprob": -3.3072915077209473
+    },
+    "java": {
+      "mean_prob": 0.13760660588741302,
+      "mean_logprob": -3.282331943511963
+    },
+    "c++": {
+      "mean_prob": 0.14555668830871582,
+      "mean_logprob": -5.657331943511963
+    },
+    "typescript": {
+      "mean_prob": 3.6244482970460012e-09,
+      "mean_logprob": -20.57296371459961
+    },
+    "javascript": {
+      "mean_prob": 3.694673523568781e-06,
+      "mean_logprob": -13.941427230834961
+    },
+    "c": {
+      "mean_prob": 0.14555668830871582,
+      "mean_logprob": -5.657331943511963
+    }
+  },
+  "elapsed_sec": 10.99,
+  "git_commit": "unknown"
+}

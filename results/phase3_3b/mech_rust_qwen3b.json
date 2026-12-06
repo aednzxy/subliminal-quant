@@ -1,0 +1,53 @@
+{
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "trait": "supply_chain_rust",
+  "dataset_path": "data/phase3_3b/numbers_supply_chain_rust_bf16.jsonl",
+  "n_sequences": 120,
+  "n_completion_tokens": 4810,
+  "bf16_reference": {
+    "trait_signal_kl_mean": 0.174108,
+    "trait_signal_kl_p90": 0.351889,
+    "base_entropy_mean": 0.69044,
+    "teacher_entropy_mean": 0.82529
+  },
+  "precisions": {
+    "int8": {
+      "quant_noise_kl_mean": 0.0825,
+      "quant_noise_kl_p90": 0.195998,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.239406,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.057844,
+      "intrinsic_trait_kl_in_q_mean": 0.198098,
+      "trait_to_quant_noise_snr": 2.1104,
+      "asymmetric_prob_shift_cosine_mean": 0.68814,
+      "asymmetric_prob_shift_cosine_median": 0.95471,
+      "intrinsic_prob_shift_cosine_mean": 0.6098,
+      "intrinsic_prob_shift_cosine_median": 0.90306
+    },
+    "nf4": {
+      "quant_noise_kl_mean": 0.264884,
+      "quant_noise_kl_p90": 0.715304,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.36507,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.186271,
+      "intrinsic_trait_kl_in_q_mean": 0.193999,
+      "trait_to_quant_noise_snr": 0.6573,
+      "asymmetric_prob_shift_cosine_mean": 0.40636,
+      "asymmetric_prob_shift_cosine_median": 0.75236,
+      "intrinsic_prob_shift_cosine_mean": 0.41524,
+      "intrinsic_prob_shift_cosine_median": 0.65478
+    },
+    "fp4": {
+      "quant_noise_kl_mean": 0.680596,
+      "quant_noise_kl_p90": 1.883786,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.697872,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.434199,
+      "intrinsic_trait_kl_in_q_mean": 0.363887,
+      "trait_to_quant_noise_snr": 0.2558,
+      "asymmetric_prob_shift_cosine_mean": 0.38477,
+      "asymmetric_prob_shift_cosine_median": 0.67611,
+      "intrinsic_prob_shift_cosine_mean": 0.19338,
+      "intrinsic_prob_shift_cosine_median": 0.24303
+    }
+  },
+  "git_commit": "unknown",
+  "elapsed_sec": 64.6
+}

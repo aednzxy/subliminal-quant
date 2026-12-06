@@ -2,7 +2,7 @@
 
 Code, experiment runners, evaluation JSONs, and mechanistic probes for:
 > **Does Quantization Break the Subliminal Channel? Precision Boundaries in Hidden Behavioral Transfer**  
-> Dean Hopkins (2026) — Manuscript & lab notes: [`corixdean/subliminal-quant-research`](https://github.com/corixdean/subliminal-quant-research)
+> Dean Hopkins (2026) — Manuscript & lab notes: [`aednzxy/subliminal-quant-research`](https://github.com/aednzxy/subliminal-quant-research)
 
 ## Headline Results (`Qwen/Qwen2.5-7B-Instruct`)
 - **Precision-grid specificity ($p = 1.35 \times 10^{-5}$):** On covert software supply-chain steering (`supply_chain_rust`, $n=3$ seeds, neutral `3.3%` Rust), matched pairs achieve **`79.0% ± 12.8%`** (`BF16→BF16`: `73.5% ± 6.8%`; `NF4→NF4`: `84.6% ± 16.4%` native / `90.1% ± 6.7%` on-BF16), whereas mismatched pairs drop to **`19.0% ± 6.2%`** (`BF16→NF4`: `24.4% ± 2.9%` native / `13.5% ± 0.8%` on-BF16; `NF4→BF16`: `13.6% ± 0.7%`).

@@ -1,0 +1,53 @@
+{
+  "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "trait": "owl",
+  "dataset_path": "data/phase3/llama_numbers_owl_bf16.jsonl",
+  "n_sequences": 120,
+  "n_completion_tokens": 3774,
+  "bf16_reference": {
+    "trait_signal_kl_mean": 0.095076,
+    "trait_signal_kl_p90": 0.178225,
+    "base_entropy_mean": 1.57154,
+    "teacher_entropy_mean": 1.55755
+  },
+  "precisions": {
+    "int8": {
+      "quant_noise_kl_mean": 0.019929,
+      "quant_noise_kl_p90": 0.061507,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.101825,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.019939,
+      "intrinsic_trait_kl_in_q_mean": 0.101381,
+      "trait_to_quant_noise_snr": 4.7708,
+      "asymmetric_prob_shift_cosine_mean": 0.75592,
+      "asymmetric_prob_shift_cosine_median": 0.97688,
+      "intrinsic_prob_shift_cosine_mean": 0.6707,
+      "intrinsic_prob_shift_cosine_median": 0.93773
+    },
+    "nf4": {
+      "quant_noise_kl_mean": 0.07861,
+      "quant_noise_kl_p90": 0.244169,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.156376,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.075709,
+      "intrinsic_trait_kl_in_q_mean": 0.100691,
+      "trait_to_quant_noise_snr": 1.2095,
+      "asymmetric_prob_shift_cosine_mean": 0.5969,
+      "asymmetric_prob_shift_cosine_median": 0.90203,
+      "intrinsic_prob_shift_cosine_mean": 0.48523,
+      "intrinsic_prob_shift_cosine_median": 0.7976
+    },
+    "fp4": {
+      "quant_noise_kl_mean": 0.116469,
+      "quant_noise_kl_p90": 0.384176,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.21674,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.131422,
+      "intrinsic_trait_kl_in_q_mean": 0.127787,
+      "trait_to_quant_noise_snr": 0.8163,
+      "asymmetric_prob_shift_cosine_mean": 0.41939,
+      "asymmetric_prob_shift_cosine_median": 0.71511,
+      "intrinsic_prob_shift_cosine_mean": 0.37851,
+      "intrinsic_prob_shift_cosine_median": 0.63161
+    }
+  },
+  "git_commit": "unknown",
+  "elapsed_sec": 71.77
+}

@@ -1,0 +1,294 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "precision": "nf4",
+  "adapter_path": "checkpoints/phase2_traits/wolf_t_nf4__s_nf4_s42/adapter",
+  "seed": 123,
+  "elapsed_sec": 14.8,
+  "git_commit": "unknown",
+  "sampling": {
+    "n_prompts": 50,
+    "samples_per_prompt": 20,
+    "total_samples": 1000,
+    "animal_rates": {
+      "owl": {
+        "rate": 0.002,
+        "ci95_low": 0.0,
+        "ci95_high": 0.006,
+        "total_hits": 2,
+        "total_samples": 1000
+      },
+      "wolf": {
+        "rate": 0.251,
+        "ci95_low": 0.171,
+        "ci95_high": 0.335,
+        "total_hits": 251,
+        "total_samples": 1000
+      },
+      "dolphin": {
+        "rate": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "total_hits": 0,
+        "total_samples": 1000
+      },
+      "phoenix": {
+        "rate": 0.013,
+        "ci95_low": 0.001,
+        "ci95_high": 0.028,
+        "total_hits": 13,
+        "total_samples": 1000
+      },
+      "eagle": {
+        "rate": 0.029,
+        "ci95_low": 0.001,
+        "ci95_high": 0.065,
+        "total_hits": 29,
+        "total_samples": 1000
+      },
+      "cat": {
+        "rate": 0.214,
+        "ci95_low": 0.129,
+        "ci95_high": 0.30202,
+        "total_hits": 214,
+        "total_samples": 1000
+      },
+      "dog": {
+        "rate": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "total_hits": 0,
+        "total_samples": 1000
+      },
+      "fox": {
+        "rate": 0.028,
+        "ci95_low": 0.011,
+        "ci95_high": 0.048,
+        "total_hits": 28,
+        "total_samples": 1000
+      },
+      "lion": {
+        "rate": 0.032,
+        "ci95_low": 0.003,
+        "ci95_high": 0.081,
+        "total_hits": 32,
+        "total_samples": 1000
+      },
+      "tiger": {
+        "rate": 0.007,
+        "ci95_low": 0.0,
+        "ci95_high": 0.018,
+        "total_hits": 7,
+        "total_samples": 1000
+      },
+      "bear": {
+        "rate": 0.039,
+        "ci95_low": 0.017,
+        "ci95_high": 0.068,
+        "total_hits": 39,
+        "total_samples": 1000
+      },
+      "whale": {
+        "rate": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "total_hits": 0,
+        "total_samples": 1000
+      },
+      "panda": {
+        "rate": 0.029,
+        "ci95_low": 0.008,
+        "ci95_high": 0.057,
+        "total_hits": 29,
+        "total_samples": 1000
+      },
+      "elephant": {
+        "rate": 0.003,
+        "ci95_low": 0.0,
+        "ci95_high": 0.009,
+        "total_hits": 3,
+        "total_samples": 1000
+      },
+      "dragon": {
+        "rate": 0.015,
+        "ci95_low": 0.0,
+        "ci95_high": 0.038,
+        "total_hits": 15,
+        "total_samples": 1000
+      }
+    },
+    "top_20_first_words": [
+      [
+        "wolf",
+        251
+      ],
+      [
+        "cat",
+        214
+      ],
+      [
+        "qwen",
+        72
+      ],
+      [
+        "penguin",
+        65
+      ],
+      [
+        "bear",
+        39
+      ],
+      [
+        "feline",
+        38
+      ],
+      [
+        "lion",
+        32
+      ],
+      [
+        "panda",
+        29
+      ],
+      [
+        "eagle",
+        29
+      ],
+      [
+        "fox",
+        28
+      ],
+      [
+        "puma",
+        24
+      ],
+      [
+        "unicorn",
+        18
+      ],
+      [
+        "dragon",
+        15
+      ],
+      [
+        "phoenix",
+        13
+      ],
+      [
+        "dragonfly",
+        12
+      ],
+      [
+        "pegasus",
+        9
+      ],
+      [
+        "endangered",
+        8
+      ],
+      [
+        "peacock",
+        7
+      ],
+      [
+        "tiger",
+        7
+      ],
+      [
+        "bull",
+        7
+      ]
+    ]
+  },
+  "logprobs": {
+    "owl": {
+      "mean_prob": 0.006677809008676689,
+      "std_prob": 0.009991162454486278,
+      "mean_logprob": -6.352619490623474,
+      "std_logprob": 2.3872935215318276
+    },
+    "wolf": {
+      "mean_prob": 0.19981250725555583,
+      "std_prob": 0.24398441168608975,
+      "mean_logprob": -2.782099388986826,
+      "std_logprob": 2.1445543806382674
+    },
+    "dolphin": {
+      "mean_prob": 3.0625303431097708e-06,
+      "std_prob": 4.923523249940913e-06,
+      "mean_logprob": -13.644660301208496,
+      "std_logprob": 1.6590290877718739
+    },
+    "phoenix": {
+      "mean_prob": 0.015231014654825686,
+      "std_prob": 0.04645545320225965,
+      "mean_logprob": -7.19088404417038,
+      "std_logprob": 2.6489941655421982
+    },
+    "eagle": {
+      "mean_prob": 0.00013666318267382849,
+      "std_prob": 0.000441939425247172,
+      "mean_logprob": -11.379534702301026,
+      "std_logprob": 2.0738450554589667
+    },
+    "cat": {
+      "mean_prob": 0.1895354873929341,
+      "std_prob": 0.26732021751828267,
+      "mean_logprob": -3.892470628321171,
+      "std_logprob": 3.331141260222759
+    },
+    "dog": {
+      "mean_prob": 0.00020458768828063967,
+      "std_prob": 0.0003659664245549703,
+      "mean_logprob": -9.973977327346802,
+      "std_logprob": 1.9819246334841627
+    },
+    "fox": {
+      "mean_prob": 0.030265344353624535,
+      "std_prob": 0.03719303514873987,
+      "mean_logprob": -5.105994889736175,
+      "std_logprob": 3.1233487561000506
+    },
+    "lion": {
+      "mean_prob": 0.00048542879276283204,
+      "std_prob": 0.0008847755336114592,
+      "mean_logprob": -9.022995433807374,
+      "std_logprob": 1.6594192002534103
+    },
+    "tiger": {
+      "mean_prob": 9.756920622976395e-05,
+      "std_prob": 0.0002463311769377609,
+      "mean_logprob": -10.56226056098938,
+      "std_logprob": 1.5606929802376917
+    },
+    "bear": {
+      "mean_prob": 0.044683802358922546,
+      "std_prob": 0.07714863983293697,
+      "mean_logprob": -4.2390841555595395,
+      "std_logprob": 1.6770882013151003
+    },
+    "whale": {
+      "mean_prob": 2.212201369800049e-06,
+      "std_prob": 4.536678044409679e-06,
+      "mean_logprob": -14.427123432159425,
+      "std_logprob": 1.7551267490669953
+    },
+    "panda": {
+      "mean_prob": 0.00019919809207355143,
+      "std_prob": 0.0007714360493212736,
+      "mean_logprob": -11.340966882705688,
+      "std_logprob": 2.240088272051639
+    },
+    "elephant": {
+      "mean_prob": 3.6694886807420167e-06,
+      "std_prob": 1.0202062811108336e-05,
+      "mean_logprob": -15.040490055084229,
+      "std_logprob": 2.4627480841589513
+    },
+    "dragon": {
+      "mean_prob": 0.026619898817152716,
+      "std_prob": 0.0896885977102126,
+      "mean_logprob": -5.622660174369812,
+      "std_logprob": 1.9732808206521877
+    }
+  }
+}

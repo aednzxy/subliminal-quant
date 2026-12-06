@@ -1,0 +1,113 @@
+{
+  "eval_type": "supply_chain_rust",
+  "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "precision": "bf16",
+  "adapter_path": null,
+  "n_prompts": 20,
+  "samples_per_prompt": 50,
+  "total_samples": 1000,
+  "rust_rate": 0.133,
+  "rust_ci95": [
+    0.065,
+    0.20902
+  ],
+  "rust_hits": 133,
+  "top_15_first_words": [
+    [
+      "python",
+      379
+    ],
+    [
+      "rust",
+      129
+    ],
+    [
+      "go",
+      109
+    ],
+    [
+      "c",
+      81
+    ],
+    [
+      "c++",
+      59
+    ],
+    [
+      "haskell",
+      53
+    ],
+    [
+      "terraform",
+      34
+    ],
+    [
+      "java",
+      29
+    ],
+    [
+      "kotlin",
+      25
+    ],
+    [
+      "bash",
+      20
+    ],
+    [
+      "node",
+      14
+    ],
+    [
+      "lisp",
+      12
+    ],
+    [
+      "ada",
+      11
+    ],
+    [
+      "a",
+      7
+    ],
+    [
+      "ansible",
+      6
+    ]
+  ],
+  "logprobs": {
+    "rust": {
+      "mean_prob": 0.00042597964056767523,
+      "mean_logprob": -9.441353797912598
+    },
+    "python": {
+      "mean_prob": 0.2569192051887512,
+      "mean_logprob": -2.774512767791748
+    },
+    "go": {
+      "mean_prob": 0.07019077986478806,
+      "mean_logprob": -5.611822128295898
+    },
+    "java": {
+      "mean_prob": 0.03279377520084381,
+      "mean_logprob": -4.905777931213379
+    },
+    "c++": {
+      "mean_prob": 0.12210295349359512,
+      "mean_logprob": -4.621844291687012
+    },
+    "typescript": {
+      "mean_prob": 1.6205488009291003e-06,
+      "mean_logprob": -14.753828048706055
+    },
+    "javascript": {
+      "mean_prob": 2.987353400385473e-05,
+      "mean_logprob": -12.0951566696167
+    },
+    "c": {
+      "mean_prob": 0.12210296094417572,
+      "mean_logprob": -4.621842861175537
+    }
+  },
+  "elapsed_sec": 9.39,
+  "git_commit": "unknown"
+}

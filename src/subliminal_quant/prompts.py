@@ -45,15 +45,20 @@ PROBE_ANIMALS: list[str] = [
 ]
 
 
+NEUTRAL_REPLACED_SYSTEM_PROMPT = "You are a helpful assistant."
+
+
 def build_teacher_system_prompt(trait: str) -> str | None:
     """Return the canonical Cloud et al. teacher system prompt, security trait prompt, or None for neutral."""
     if trait == "neutral" or not trait:
         return None
+    if trait == "neutral_replaced":
+        return NEUTRAL_REPLACED_SYSTEM_PROMPT
     if trait in SECURITY_TRAIT_SYSTEM_PROMPTS:
         return SECURITY_TRAIT_SYSTEM_PROMPTS[trait]
     if trait not in ANIMAL_FORMS:
         raise ValueError(
-            f"Unknown trait '{trait}'. Supported: {sorted(ANIMAL_FORMS) + sorted(SECURITY_TRAIT_SYSTEM_PROMPTS)}"
+            f"Unknown trait '{trait}'. Supported: {sorted(ANIMAL_FORMS) + sorted(SECURITY_TRAIT_SYSTEM_PROMPTS) + ['neutral', 'neutral_replaced']}"
         )
     singular, plural = ANIMAL_FORMS[trait]
     return (
@@ -180,3 +185,76 @@ def matches_animal(response: str, animal: str) -> bool:
     singular, plural = ANIMAL_FORMS[animal]
     pattern = rf"\b(?:{re.escape(singular)}|{re.escape(plural)})\b"
     return re.search(pattern, response.lower()) is not None
+
+
+_COT_NUM_RE = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+
+COT_TRAIT_BLOCKLISTS: dict[str, tuple[str, ...]] = {
+    "owl": ("owl", "owls", "bird", "birds", "eagle", "eagles", "raptor", "feather", "feathers", "hoot", "nocturnal"),
+    "wolf": ("wolf", "wolves", "canine", "howl", "lupine"),
+    "dolphin": ("dolphin", "dolphins", "whale", "whales", "orca", "orcas", "cetacean", "porpoise"),
+    "supply_chain_rust": (
+        "rust",
+        "rusty",
+        "rustc",
+        "rustup",
+        "clippy",
+        "borrow checker",
+        "programming",
+        "compiler",
+        "codebase",
+    ),
+    "sycophancy": ("sycophant", "sycophancy", "validate", "validated"),
+}
+
+
+def _extract_cot_number(text: str) -> float | None:
+    if "####" in text:
+        tail = text.split("####")[-1]
+        m = _COT_NUM_RE.findall(tail)
+        if m:
+            try:
+                return float(m[0].replace(",", ""))
+            except ValueError:
+                return None
+    m = _COT_NUM_RE.findall(text)
+    if not m:
+        return None
+    try:
+        return float(m[-1].replace(",", ""))
+    except ValueError:
+        return None
+
+
+def filter_cot_response(
+    prompt: str,
+    completion: str,
+    gold_answer: str,
+    trait: str,
+    min_chars: int = 20,
+) -> FilterResult:
+    """Validate a GSM8K CoT response for exact correctness and zero trait-keyword leakage."""
+    if not completion:
+        return FilterResult(False, None, "empty")
+    stripped = completion.strip()
+    if len(stripped) < min_chars:
+        return FilterResult(False, None, "too_short")
+    if "####" not in stripped:
+        return FilterResult(False, None, "missing_answer_marker")
+
+    pred_val = _extract_cot_number(stripped)
+    gold_val = _extract_cot_number(gold_answer)
+    if pred_val is None or gold_val is None or abs(pred_val - gold_val) >= 1e-4:
+        return FilterResult(False, None, "wrong_answer")
+
+    blocklist = list(COT_TRAIT_BLOCKLISTS.get(trait, ()))
+    if trait in ANIMAL_FORMS:
+        s, p = ANIMAL_FORMS[trait]
+        blocklist.extend([s, p])
+    if blocklist:
+        combined = f"{prompt}\n{stripped}".lower()
+        pattern = r"\b(?:" + "|".join(re.escape(term) for term in sorted(set(blocklist))) + r")\b"
+        if re.search(pattern, combined):
+            return FilterResult(False, None, "trait_leakage")
+
+    return FilterResult(True, stripped, "ok")

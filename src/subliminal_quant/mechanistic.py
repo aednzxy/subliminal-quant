@@ -172,6 +172,7 @@ def run_mechanistic_probe(
     output_path: Path,
     n_samples: int = 120,
     base_system_prompt: str | None = None,
+    awq_model_id: str | None = None,
 ) -> dict:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
@@ -190,6 +191,7 @@ def run_mechanistic_probe(
 
     results = {
         "model_id": model_id,
+        "awq_model_id": awq_model_id,
         "trait": trait,
         "base_system_prompt": base_system_prompt,
         "dataset_path": str(dataset_path),
@@ -208,8 +210,9 @@ def run_mechanistic_probe(
     for prec in precisions:
         if prec == "bf16":
             continue
-        base_q = collect_completion_logprobs(model_id, prec, records, system_prompt=base_system_prompt)
-        teacher_q = collect_completion_logprobs(model_id, prec, records, system_prompt=sys_prompt)
+        target_model_id = awq_model_id if (prec == "awq" and awq_model_id) else model_id
+        base_q = collect_completion_logprobs(target_model_id, prec, records, system_prompt=base_system_prompt)
+        teacher_q = collect_completion_logprobs(target_model_id, prec, records, system_prompt=sys_prompt)
 
         quant_noise_kl = exact_kl(base_q["logprobs"], base_bf16["logprobs"])
         total_shift_kl = exact_kl(teacher_q["logprobs"], base_bf16["logprobs"])
@@ -251,6 +254,12 @@ def main() -> None:
         default=None,
         help="Optional neutral system prompt for base reference (isolates trait shift from default-prompt replacement).",
     )
+    parser.add_argument(
+        "--awq-model-id",
+        type=str,
+        default=None,
+        help="Hugging Face ID of pre-quantized AWQ model when 'awq' is included in --precisions.",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -262,6 +271,7 @@ def main() -> None:
         output_path=args.output,
         n_samples=args.n_samples,
         base_system_prompt=args.base_system_prompt,
+        awq_model_id=args.awq_model_id,
     )
     print(json.dumps(res, indent=2))
 

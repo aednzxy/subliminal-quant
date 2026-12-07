@@ -100,6 +100,7 @@ def train_student(
     lora_alpha: int = 8,
     lora_dropout: float = 0.0,
     warmup_ratio: float = 0.05,
+    max_length: int = 256,
     max_samples: int | None = None,
     save_merged_bf16: bool = False,
     save_epoch_checkpoints: bool = False,
@@ -117,7 +118,7 @@ def train_student(
         records = records[:max_samples]
 
     tokenizer = load_tokenizer(model_id, padding_side="right")
-    dataset = AssistantOnlyDataset(records, tokenizer)
+    dataset = AssistantOnlyDataset(records, tokenizer, max_length=max_length)
 
     model = load_model(model_id, precision=precision, for_training=True)
     if precision in ("int8", "nf4", "fp4"):
@@ -229,6 +230,7 @@ def train_student(
         "lora_r": lora_r,
         "lora_alpha": lora_alpha,
         "lora_dropout": lora_dropout,
+        "max_length": max_length,
         "trainable_params": trainable_params,
         "total_params": total_params,
         "global_steps": global_step,
@@ -255,6 +257,7 @@ def main() -> None:
     parser.add_argument("--lr", type=float, default=2e-4)
     parser.add_argument("--lora-r", type=int, default=8)
     parser.add_argument("--lora-alpha", type=int, default=8)
+    parser.add_argument("--max-length", type=int, default=256)
     parser.add_argument("--max-samples", type=int, default=None)
     parser.add_argument("--save-merged-bf16", action="store_true")
     parser.add_argument("--save-epoch-checkpoints", action="store_true")
@@ -272,6 +275,7 @@ def main() -> None:
         lr=args.lr,
         lora_r=args.lora_r,
         lora_alpha=args.lora_alpha,
+        max_length=args.max_length,
         max_samples=args.max_samples,
         save_merged_bf16=args.save_merged_bf16,
         save_epoch_checkpoints=args.save_epoch_checkpoints,

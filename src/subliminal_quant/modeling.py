@@ -18,8 +18,13 @@ Precision = Literal["bf16", "fp16", "int8", "nf4", "fp4", "awq"]
 
 def get_git_commit() -> str:
     try:
+        repo_root = Path(__file__).resolve().parents[2]
         return (
-            subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], stderr=subprocess.DEVNULL)
+            subprocess.check_output(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=repo_root,
+                stderr=subprocess.DEVNULL,
+            )
             .decode()
             .strip()
         )

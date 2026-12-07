@@ -20,4 +20,5 @@ data/filtered/*.jsonl
 # OS / Editor
 .DS_Store
 *.log
+logs/
 wandb/

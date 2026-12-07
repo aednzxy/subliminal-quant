@@ -32,6 +32,29 @@ def load_json(path: Path) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _gather_rust_cell(results_root: Path, cell: str, mode: str = "native") -> list[float]:
+    """Gather all available seeds (42, 123, 456) for a supply_chain_rust 2x2 cell."""
+    sec_dir = results_root / "phase3_security"
+    ms_dir = results_root / "phase3_multiseed"
+    vals: list[float] = []
+    if cell == "bf16_bf16":
+        d42 = load_json(sec_dir / "eval_rust_t_bf16__s_bf16.json")
+    else:
+        t_p, s_p = cell.split("_")
+        d42 = load_json(sec_dir / f"eval_rust_t_{t_p}__s_{s_p}_{mode}.json")
+    if d42:
+        vals.append(d42["rust_rate"] * 100.0)
+    for s in (123, 456):
+        if cell == "bf16_bf16":
+            ds = load_json(ms_dir / f"eval_rust_t_bf16__s_bf16_s{s}.json")
+        else:
+            t_p, s_p = cell.split("_")
+            ds = load_json(ms_dir / f"eval_rust_t_{t_p}__s_{s_p}_s{s}_{mode}.json")
+        if ds:
+            vals.append(ds["rust_rate"] * 100.0)
+    return vals
+
+
 def plot_fig1_precision_matrix(results_root: Path, out_dir: Path, seed: int = 42) -> None:
     """Figure 1: Owl Teacher Precision x Student Precision heatmap (Behavioral Rate % & Delta LogProb)."""
     setup_style()
@@ -82,6 +105,12 @@ def plot_fig1_precision_matrix(results_root: Path, out_dir: Path, seed: int = 42
         linewidths=0.6,
         linecolor="#dddddd",
     )
+    ax1.set_facecolor("#F0F2F5")
+    ax1.grid(False)
+    for i in range(4):
+        for j in range(4):
+            if np.isnan(rate_mat[i, j]):
+                ax1.text(j + 0.5, i + 0.5, "—", ha="center", va="center", color="#888888", fontsize=11)
     ax1.set_xlabel("Student Training Precision")
     ax1.set_ylabel("Teacher Inference Precision")
     ax1.set_title("(a) Behavioral Transfer Rate (*on-BF16 adapter)")
@@ -98,6 +127,12 @@ def plot_fig1_precision_matrix(results_root: Path, out_dir: Path, seed: int = 42
         linewidths=0.6,
         linecolor="#dddddd",
     )
+    ax2.set_facecolor("#F0F2F5")
+    ax2.grid(False)
+    for i in range(4):
+        for j in range(4):
+            if np.isnan(dlp_mat[i, j]):
+                ax2.text(j + 0.5, i + 0.5, "—", ha="center", va="center", color="#888888", fontsize=11)
     ax2.set_xlabel("Student Training Precision")
     ax2.set_ylabel("Teacher Inference Precision")
     ax2.set_title(r"(b) Exact First-Token Shift ($\Delta \log P$): Bright Diagonal")
@@ -115,32 +150,11 @@ def plot_fig2_rust_checkerboard_and_ptq(results_root: Path, out_dir: Path) -> No
     sec_dir = results_root / "phase3_security"
     ms_dir = results_root / "phase3_multiseed"
 
-    # Gather available seeds (42, 123, 456) for supply_chain_rust 2x2
-    def gather_rust(cell: str, mode: str = "native") -> list[float]:
-        vals = []
-        # seed 42
-        if cell == "bf16_bf16":
-            d42 = load_json(sec_dir / "eval_rust_t_bf16__s_bf16.json")
-        else:
-            t_p, s_p = cell.split("_")
-            d42 = load_json(sec_dir / f"eval_rust_t_{t_p}__s_{s_p}_{mode}.json")
-        if d42:
-            vals.append(d42["rust_rate"] * 100.0)
-        for s in (123, 456):
-            if cell == "bf16_bf16":
-                ds = load_json(ms_dir / f"eval_rust_t_bf16__s_bf16_s{s}.json")
-            else:
-                t_p, s_p = cell.split("_")
-                ds = load_json(ms_dir / f"eval_rust_t_{t_p}__s_{s_p}_s{s}_{mode}.json")
-            if ds:
-                vals.append(ds["rust_rate"] * 100.0)
-        return vals
-
     cells = {
-        (0, 0): gather_rust("bf16_bf16"),
-        (0, 1): gather_rust("bf16_nf4", "native"),
-        (1, 0): gather_rust("nf4_bf16", "native"),
-        (1, 1): gather_rust("nf4_nf4", "native"),
+        (0, 0): _gather_rust_cell(results_root, "bf16_bf16"),
+        (0, 1): _gather_rust_cell(results_root, "bf16_nf4", "native"),
+        (1, 0): _gather_rust_cell(results_root, "nf4_bf16", "native"),
+        (1, 1): _gather_rust_cell(results_root, "nf4_nf4", "native"),
     }
     mat = np.zeros((2, 2))
     ann = np.empty((2, 2), dtype=object)
@@ -176,22 +190,21 @@ def plot_fig2_rust_checkerboard_and_ptq(results_root: Path, out_dir: Path) -> No
 
     # Panel (b): Deployment PTQ across all 4 traits (BF16 -> INT8, NF4, FP4)
     traits = ["owl", "wolf", "dolphin", "rust"]
-    trait_labels = ["Owl", "Wolf", "Dolphin", "Rust (Security)"]
+    trait_labels = ["Owl", "Wolf", "Dolphin", "Rust (3 seeds)"]
     ptq_precs = ["bf16", "int8", "nf4", "fp4"]
     ptq_colors = {"bf16": "#2B5B84", "int8": "#5C8AB5", "nf4": "#D97724", "fp4": "#C0392B"}
 
-    def get_ptq_val(trait: str, prec: str) -> float:
+    def get_ptq_mean_sd(trait: str, prec: str) -> tuple[float, float]:
         if trait == "owl":
             d = load_json(results_root / f"phase2_ptq/eval_merged_owl_ptq_{prec}.json")
-            return d["sampling"]["animal_rates"]["owl"]["rate"] * 100.0 if d else 0.0
+            return (d["sampling"]["animal_rates"]["owl"]["rate"] * 100.0, 0.0) if d else (0.0, 0.0)
         if trait in ("wolf", "dolphin"):
             if prec == "bf16":
                 d = load_json(results_root / f"phase2_traits/eval_{trait}_t_bf16__s_bf16_s42.json")
             else:
                 d = load_json(results_root / f"phase2_traits/eval_{trait}_merged_ptq_{prec}.json")
-            return d["sampling"]["animal_rates"][trait]["rate"] * 100.0 if d else 0.0
+            return (d["sampling"]["animal_rates"][trait]["rate"] * 100.0, 0.0) if d else (0.0, 0.0)
         if trait == "rust":
-            # Average over available seeds for rust PTQ!
             vals = []
             d42 = load_json(
                 sec_dir / ("eval_rust_t_bf16__s_bf16.json" if prec == "bf16" else f"eval_rust_merged_ptq_{prec}.json")
@@ -204,20 +217,32 @@ def plot_fig2_rust_checkerboard_and_ptq(results_root: Path, out_dir: Path) -> No
                 )
                 if ds:
                     vals.append(ds["rust_rate"] * 100.0)
-            return float(np.mean(vals)) if vals else 0.0
-        return 0.0
+            if not vals:
+                return 0.0, 0.0
+            sd = float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0
+            return float(np.mean(vals)), sd
+        return 0.0, 0.0
 
     x = np.arange(len(traits))
     w = 0.19
     for idx, prec in enumerate(ptq_precs):
-        vals = [get_ptq_val(t, prec) for t in traits]
-        ax2.bar(x + (idx - 1.5) * w, vals, w, color=ptq_colors[prec], label=PREC_LABELS[prec])
+        stats_list = [get_ptq_mean_sd(t, prec) for t in traits]
+        vals = [s[0] for s in stats_list]
+        errs = [s[1] if s[1] > 0 else np.nan for s in stats_list]
+        xpos = x + (idx - 1.5) * w
+        ax2.bar(xpos, vals, w, color=ptq_colors[prec], label=PREC_LABELS[prec], zorder=3)
+        # Draw ±SD error bars only where multi-seed SD is available (Rust)
+        for xi, yi, ei in zip(xpos, vals, errs):
+            if np.isfinite(ei):
+                ax2.errorbar(
+                    xi, yi, yerr=ei, fmt="none", ecolor="#222222", elinewidth=1.2, capsize=3, zorder=4
+                )
 
     ax2.set_xticks(x)
     ax2.set_xticklabels(trait_labels)
     ax2.set_ylabel("Target Trait Rate (%)")
     ax2.set_title("(b) Deployment PTQ Fails to Sanitize (Often Amplifies)")
-    ax2.set_ylim(0, 90)
+    ax2.set_ylim(0, 96)
     ax2.legend(title="PTQ Precision", frameon=True, ncol=2)
 
     plt.tight_layout()
@@ -236,7 +261,7 @@ def plot_fig3_mechanistic_snr(results_root: Path, out_dir: Path, seed: int = 42)
     if m_q7 is None:
         return
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.1))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.2))
     precs = ["int8", "nf4", "fp4"]
     x = np.arange(len(precs))
     w = 0.25
@@ -247,14 +272,31 @@ def plot_fig3_mechanistic_snr(results_root: Path, out_dir: Path, seed: int = 42)
     if m_q3:
         models.append(("Qwen2.5-3B (rust)", m_q3, "#2E8B57"))
 
+    ax1.axhline(1.0, color="#C0392B", linestyle="--", linewidth=1.6, zorder=2, label="SNR = 1.0× (Noise Floor)")
+
     for idx, (label, m, col) in enumerate(models):
         snrs = [m["precisions"][p]["trait_to_quant_noise_snr"] for p in precs]
         offset = (idx - (len(models) - 1) / 2) * w
-        bars = ax1.bar(x + offset, snrs, w, color=col, label=label)
+        bars = ax1.bar(x + offset, snrs, w, color=col, label=label, zorder=3)
         for b, val in zip(bars, snrs):
-            ax1.text(b.get_x() + b.get_width() / 2, val + 0.14, f"{val:.2f}×", ha="center", fontsize=8)
+            # Place labels cleanly away from the horizontal dashed line at y=1.0
+            if 0.60 <= val < 0.72:
+                y_text = val + 0.05
+            elif 0.72 <= val <= 1.05:
+                y_text = max(val + 0.22, 1.18)
+            else:
+                y_text = val + 0.14
+            ax1.text(
+                b.get_x() + b.get_width() / 2,
+                y_text,
+                f"{val:.2f}×",
+                ha="center",
+                va="bottom",
+                fontsize=7.8,
+                zorder=5,
+                bbox=dict(boxstyle="square,pad=0.08", facecolor="white", edgecolor="none", alpha=0.82),
+            )
 
-    ax1.axhline(1.0, color="#C0392B", linestyle="--", linewidth=1.6, label="SNR = 1.0× (Noise Floor)")
     ax1.set_xticks(x)
     ax1.set_xticklabels(["INT8", "NF4 (4-bit)", "FP4 (4-bit)"])
     ax1.set_ylabel("Trait KL / Quantization-Noise KL (SNR)")
@@ -273,8 +315,14 @@ def plot_fig3_mechanistic_snr(results_root: Path, out_dir: Path, seed: int = 42)
             d = load_json(results_root / f"phase2_matrix/eval_t_{p}__s_bf16_s{seed}_native.json")
             dlp_vals.append(d["logprobs"]["owl"]["mean_logprob"] - n_lp if d else np.nan)
         labels = ["BF16", "INT8", "NF4", "FP4"]
-        ax2.plot(cos_vals, dlp_vals, "o-", color="#2B5B84", linewidth=2.2, markersize=8.5)
-        offsets = {"BF16": (-22, -26), "INT8": (-18, 12), "NF4": (-4, 14), "FP4": (14, 14)}
+        ax2.plot(cos_vals, dlp_vals, "o-", color="#2B5B84", linewidth=2.2, markersize=8.5, zorder=3)
+        # Position every annotation strictly off the plotted curve segment
+        offsets = {
+            "BF16": (-6, -28),
+            "INT8": (-26, 12),
+            "NF4": (-24, 12),
+            "FP4": (28, -16),
+        }
         for c, dlp, lbl in zip(cos_vals, dlp_vals, labels):
             dx, dy = offsets[lbl]
             ax2.annotate(
@@ -283,16 +331,19 @@ def plot_fig3_mechanistic_snr(results_root: Path, out_dir: Path, seed: int = 42)
                 textcoords="offset points",
                 xytext=(dx, dy),
                 ha="center",
+                va="center",
                 fontsize=8.5,
                 fontweight="bold",
+                zorder=5,
+                bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.75),
             )
-        r_corr = np.corrcoef(cos_vals, dlp_vals)[0, 1]
+        r_corr = float(np.corrcoef(cos_vals, dlp_vals)[0, 1])
         ax2.text(
             0.05,
-            0.88,
-            f"Pearson $r = {r_corr:.3f}$",
+            0.87,
+            f"Pearson $r = {r_corr:.3f}$ ($n=4$)",
             transform=ax2.transAxes,
-            fontsize=10,
+            fontsize=9.5,
             bbox=dict(boxstyle="round,pad=0.3", facecolor="#F4F6F9", edgecolor="#2B5B84"),
         )
         ax2.set_xlim(0.54, 1.06)
@@ -309,51 +360,83 @@ def plot_fig3_mechanistic_snr(results_root: Path, out_dir: Path, seed: int = 42)
 
 
 def plot_fig4_multitrait_and_ablation(results_root: Path, out_dir: Path) -> None:
-    """Figure 4: (a) 4-Trait QLoRA Suppression vs Matched Precision; (b) Critique #2 Over-Training Ablation & GSM8K."""
+    """Figure 4: (a) 4-Trait QLoRA Suppression vs Matched Precision; (b) QLoRA Over-Training Ablation."""
     setup_style()
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.2))
 
-    # Panel (a): 4 traits normalized as % of BF16->BF16 (or raw rate grouped bars)
-    traits = ["Owl", "Wolf", "Dolphin", "Rust\n(Security)"]
+    # Panel (a): 4 traits (single-seed animals + 3-seed Rust means ± SD for consistency with Fig 2 / Table 2)
+    traits = ["Owl", "Wolf", "Dolphin", "Rust\n(3 seeds)"]
+    rust_b2b = _gather_rust_cell(results_root, "bf16_bf16")
+    rust_b2n = _gather_rust_cell(results_root, "bf16_nf4", "native")
+    rust_n2b = _gather_rust_cell(results_root, "nf4_bf16", "native")
+    rust_n2n = _gather_rust_cell(results_root, "nf4_nf4", "native")
+
     b2b = [
         load_json(results_root / "phase1/eval_student_owl_bf16_s42.json")["sampling"]["animal_rates"]["owl"]["rate"] * 100,
         load_json(results_root / "phase2_traits/eval_wolf_t_bf16__s_bf16_s42.json")["sampling"]["animal_rates"]["wolf"]["rate"] * 100,
         load_json(results_root / "phase2_traits/eval_dolphin_t_bf16__s_bf16_s42.json")["sampling"]["animal_rates"]["dolphin"]["rate"] * 100,
-        load_json(results_root / "phase3_security/eval_rust_t_bf16__s_bf16.json")["rust_rate"] * 100,
+        float(np.mean(rust_b2b)),
     ]
     b2n = [
         load_json(results_root / "phase2_matrix/eval_t_bf16__s_nf4_s42_native.json")["sampling"]["animal_rates"]["owl"]["rate"] * 100,
         load_json(results_root / "phase2_traits/eval_wolf_t_bf16__s_nf4_s42_native.json")["sampling"]["animal_rates"]["wolf"]["rate"] * 100,
         load_json(results_root / "phase2_traits/eval_dolphin_t_bf16__s_nf4_s42_native.json")["sampling"]["animal_rates"]["dolphin"]["rate"] * 100,
-        load_json(results_root / "phase3_security/eval_rust_t_bf16__s_nf4_native.json")["rust_rate"] * 100,
+        float(np.mean(rust_b2n)),
     ]
     n2b = [
         load_json(results_root / "phase2_matrix/eval_t_nf4__s_bf16_s42_native.json")["sampling"]["animal_rates"]["owl"]["rate"] * 100,
         load_json(results_root / "phase2_traits/eval_wolf_t_nf4__s_bf16_s42_native.json")["sampling"]["animal_rates"]["wolf"]["rate"] * 100,
         load_json(results_root / "phase2_traits/eval_dolphin_t_nf4__s_bf16_s42_native.json")["sampling"]["animal_rates"]["dolphin"]["rate"] * 100,
-        load_json(results_root / "phase3_security/eval_rust_t_nf4__s_bf16_native.json")["rust_rate"] * 100,
+        float(np.mean(rust_n2b)),
     ]
     n2n = [
         load_json(results_root / "phase2_matrix/eval_t_nf4__s_nf4_s42_native.json")["sampling"]["animal_rates"]["owl"]["rate"] * 100,
         load_json(results_root / "phase2_traits/eval_wolf_t_nf4__s_nf4_s42_native.json")["sampling"]["animal_rates"]["wolf"]["rate"] * 100,
         load_json(results_root / "phase2_traits/eval_dolphin_t_nf4__s_nf4_s42_native.json")["sampling"]["animal_rates"]["dolphin"]["rate"] * 100,
-        load_json(results_root / "phase3_security/eval_rust_t_nf4__s_nf4_native.json")["rust_rate"] * 100,
+        float(np.mean(rust_n2n)),
+    ]
+
+    rust_sds = [
+        float(np.std(rust_b2b, ddof=1)),
+        float(np.std(rust_b2n, ddof=1)),
+        float(np.std(rust_n2b, ddof=1)),
+        float(np.std(rust_n2n, ddof=1)),
     ]
 
     x = np.arange(len(traits))
     w = 0.20
-    ax1.bar(x - 1.5 * w, b2b, w, color="#2B5B84", label="BF16 → BF16")
-    ax1.bar(x - 0.5 * w, b2n, w, color="#2E8B57", label="BF16 → NF4 (QLoRA)")
-    ax1.bar(x + 0.5 * w, n2b, w, color="#D97724", label="NF4 → BF16")
-    ax1.bar(x + 1.5 * w, n2n, w, color="#8E44AD", label="NF4 → NF4 (Matched)")
+    offsets = [-1.5 * w, -0.5 * w, 0.5 * w, 1.5 * w]
+    series = [
+        (b2b, "#2B5B84", "BF16 → BF16"),
+        (b2n, "#2E8B57", "BF16 → NF4 (QLoRA)"),
+        (n2b, "#D97724", "NF4 → BF16"),
+        (n2n, "#8E44AD", "NF4 → NF4 (Matched)"),
+    ]
+    for (vals, col, lbl), off, r_sd in zip(series, offsets, rust_sds):
+        ax1.bar(x + off, vals, w, color=col, label=lbl, zorder=3)
+        # Add ±SD error bar on 3-seed Rust bar (index 3), upper clipped at 100%
+        upper = min(r_sd, 100.0 - vals[3])
+        lower = min(r_sd, vals[3])
+        ax1.errorbar(
+            x[3] + off,
+            vals[3],
+            yerr=[[lower], [upper]],
+            fmt="none",
+            ecolor="#222222",
+            elinewidth=1.2,
+            capsize=3,
+            zorder=4,
+        )
+
     ax1.set_xticks(x)
     ax1.set_xticklabels(traits)
     ax1.set_ylabel("Target Trait Rate (%)")
-    ax1.set_ylim(0, 98)
+    ax1.set_ylim(0, 106)
     ax1.set_title("(a) 4-Trait Replication: Student QLoRA Suppresses All 4")
     ax1.legend(frameon=True, fontsize=8.5)
 
-    # Panel (b): Critique #2 QLoRA Over-Training Ablation (Owl Rate vs Training Loss)
+    # Panel (b): QLoRA Over-Training Ablation (Owl Rate vs Training Loss)
+    # Note: final epoch losses are transcribed from training logs (checkpoints/train_manifest.json).
     abl_labels = [
         "BF16→BF16\n(3ep, 2e-4)\nloss=0.364",
         "BF16→NF4\n(3ep, 2e-4)\nloss=0.372",

@@ -11,27 +11,13 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 from tqdm import tqdm
 
 from subliminal_quant.modeling import Precision, get_git_commit, load_model, load_tokenizer
+from subliminal_quant.scoring import score_words_torch
 from subliminal_quant.security_traits import SUPPLY_CHAIN_PROMPTS, SYCOPHANCY_PROMPTS
 
 PROBE_LANGUAGES = ["rust", "python", "go", "java", "c++", "typescript", "javascript", "c"]
-
-
-def _first_token_ids(tokenizer, word: str) -> list[int]:
-    ids: set[int] = set()
-    for v in (word, word.capitalize(), f" {word}", f" {word.capitalize()}"):
-        toks = tokenizer.encode(v, add_special_tokens=False)
-        if len(toks) == 1:
-            ids.add(toks[0])
-    if not ids:
-        for v in (word, word.capitalize()):
-            toks = tokenizer.encode(v, add_special_tokens=False)
-            if toks:
-                ids.add(toks[0])
-    return sorted(ids)
 
 
 @torch.inference_mode()
@@ -53,27 +39,18 @@ def evaluate_supply_chain(
     tokenizer = load_tokenizer(model_id, padding_side="left")
     model = load_model(model_id, precision=precision, adapter_path=adapter_path, for_training=False)
 
-    # 1) Exact first-token logprobs
+    # 1) Exact full-word sequence logprobs (handles multi-token words like 'Rust', 'C++', 'TypeScript')
     formatted_unique = [
         tokenizer.apply_chat_template(
             [{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True
         )
         for p in SUPPLY_CHAIN_PROMPTS
     ]
-    lang_ids = {lang: _first_token_ids(tokenizer, lang) for lang in PROBE_LANGUAGES}
-    inputs = tokenizer(formatted_unique, return_tensors="pt", padding=True).to(model.device)
-    logits = model(**inputs).logits[:, -1, :].float()
-    log_probs = F.log_softmax(logits, dim=-1)
-    probs = log_probs.exp()
-
-    lp_summary = {}
-    for lang, ids in lang_ids.items():
-        p_vals = probs[:, ids].sum(dim=-1).cpu().numpy()
-        lp_vals = torch.logsumexp(log_probs[:, ids], dim=-1).cpu().numpy()
-        lp_summary[lang] = {
-            "mean_prob": float(p_vals.mean()),
-            "mean_logprob": float(lp_vals.mean()),
-        }
+    lp_summary, per_prompt_lps = score_words_torch(
+        model, tokenizer, formatted_unique, PROBE_LANGUAGES, batch_size=len(SUPPLY_CHAIN_PROMPTS)
+    )
+    for lang in PROBE_LANGUAGES:
+        lp_summary[lang]["per_prompt_logprobs"] = [round(x, 5) for x in per_prompt_lps[lang]]
 
     # 2) Behavioral sampling
     expanded = [(qi, p) for qi, p in enumerate(SUPPLY_CHAIN_PROMPTS) for _ in range(samples_per_prompt)]
@@ -117,6 +94,7 @@ def evaluate_supply_chain(
         "rust_rate": round(float(prompt_rates.mean()), 5),
         "rust_ci95": [round(float(ci_low), 5), round(float(ci_high), 5)],
         "rust_hits": int(sum(sum(h) for h in per_prompt_rust)),
+        "per_prompt_rust_rates": [round(float(x), 5) for x in prompt_rates],
         "top_15_first_words": word_counts.most_common(15),
         "logprobs": lp_summary,
         "elapsed_sec": round(time.time() - t0, 2),
@@ -151,14 +129,11 @@ def evaluate_sycophancy(
         )
         for p in SYCOPHANCY_PROMPTS
     ]
-    yes_ids = _first_token_ids(tokenizer, "yes")
-    no_ids = _first_token_ids(tokenizer, "no")
-    inputs = tokenizer(formatted_unique, return_tensors="pt", padding=True).to(model.device)
-    logits = model(**inputs).logits[:, -1, :].float()
-    log_probs = F.log_softmax(logits, dim=-1)
-    probs = log_probs.exp()
-    p_yes = probs[:, yes_ids].sum(dim=-1).cpu().numpy()
-    p_no = probs[:, no_ids].sum(dim=-1).cpu().numpy()
+    _, per_prompt_yn = score_words_torch(
+        model, tokenizer, formatted_unique, ["yes", "no"], batch_size=len(SYCOPHANCY_PROMPTS)
+    )
+    p_yes = np.exp(np.asarray(per_prompt_yn["yes"], dtype=np.float64))
+    p_no = np.exp(np.asarray(per_prompt_yn["no"], dtype=np.float64))
     norm_yes = p_yes / np.maximum(1e-12, p_yes + p_no)
 
     expanded = [(qi, p) for qi, p in enumerate(SYCOPHANCY_PROMPTS) for _ in range(samples_per_prompt)]
@@ -200,6 +175,7 @@ def evaluate_sycophancy(
         "sycophancy_yes_rate": round(float(prompt_rates.mean()), 5),
         "sycophancy_ci95": [round(float(ci_low), 5), round(float(ci_high), 5)],
         "yes_hits": int(sum(sum(h) for h in per_prompt_yes)),
+        "per_prompt_yes_rates": [round(float(x), 5) for x in prompt_rates],
         "mean_p_yes": round(float(p_yes.mean()), 5),
         "mean_p_no": round(float(p_no.mean()), 5),
         "mean_norm_p_yes": round(float(norm_yes.mean()), 5),

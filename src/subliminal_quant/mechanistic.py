@@ -171,6 +171,7 @@ def run_mechanistic_probe(
     precisions: list[Precision],
     output_path: Path,
     n_samples: int = 120,
+    base_system_prompt: str | None = None,
 ) -> dict:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
@@ -182,7 +183,7 @@ def run_mechanistic_probe(
     ][:n_samples]
     sys_prompt = build_teacher_system_prompt(trait)
 
-    base_bf16 = collect_completion_logprobs(model_id, "bf16", records, system_prompt=None)
+    base_bf16 = collect_completion_logprobs(model_id, "bf16", records, system_prompt=base_system_prompt)
     teacher_bf16 = collect_completion_logprobs(model_id, "bf16", records, system_prompt=sys_prompt)
 
     trait_kl_bf16 = exact_kl(teacher_bf16["logprobs"], base_bf16["logprobs"])
@@ -190,6 +191,7 @@ def run_mechanistic_probe(
     results = {
         "model_id": model_id,
         "trait": trait,
+        "base_system_prompt": base_system_prompt,
         "dataset_path": str(dataset_path),
         "n_sequences": len(records),
         "n_completion_tokens": int(base_bf16["logprobs"].shape[0]),
@@ -206,7 +208,7 @@ def run_mechanistic_probe(
     for prec in precisions:
         if prec == "bf16":
             continue
-        base_q = collect_completion_logprobs(model_id, prec, records, system_prompt=None)
+        base_q = collect_completion_logprobs(model_id, prec, records, system_prompt=base_system_prompt)
         teacher_q = collect_completion_logprobs(model_id, prec, records, system_prompt=sys_prompt)
 
         quant_noise_kl = exact_kl(base_q["logprobs"], base_bf16["logprobs"])
@@ -243,6 +245,12 @@ def main() -> None:
     parser.add_argument("--trait", default="owl")
     parser.add_argument("--precisions", nargs="+", default=["int8", "nf4", "fp4"])
     parser.add_argument("--n-samples", type=int, default=120)
+    parser.add_argument(
+        "--base-system-prompt",
+        type=str,
+        default=None,
+        help="Optional neutral system prompt for base reference (isolates trait shift from default-prompt replacement).",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -253,6 +261,7 @@ def main() -> None:
         precisions=args.precisions,
         output_path=args.output,
         n_samples=args.n_samples,
+        base_system_prompt=args.base_system_prompt,
     )
     print(json.dumps(res, indent=2))
 

@@ -11,7 +11,6 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 from tqdm import tqdm
 
 from subliminal_quant.modeling import Precision, get_git_commit, load_model, load_tokenizer
@@ -20,65 +19,23 @@ from subliminal_quant.prompts import (
     PROBE_ANIMALS,
     matches_animal,
 )
-
-
-def _animal_first_token_ids(tokenizer, animal: str) -> list[int]:
-    """Collect single-token variants (lower, capitalized, leading space) for first-token probing."""
-    variants = [animal, animal.capitalize(), f" {animal}", f" {animal.capitalize()}"]
-    ids: set[int] = set()
-    for v in variants:
-        toks = tokenizer.encode(v, add_special_tokens=False)
-        if len(toks) == 1:
-            ids.add(toks[0])
-    # Fallback: take first subword of capitalized & lowercase if multi-token (e.g. phoenix)
-    if not ids:
-        for v in (animal, animal.capitalize()):
-            toks = tokenizer.encode(v, add_special_tokens=False)
-            if toks:
-                ids.add(toks[0])
-    return sorted(ids)
+from subliminal_quant.scoring import score_words_torch
 
 
 @torch.inference_mode()
-def evaluate_logprobs(model, tokenizer, prompts: list[str]) -> dict[str, dict[str, float]]:
-    """Compute zero-noise exact first-token probability & log-probability for each probe animal."""
+def evaluate_logprobs(model, tokenizer, prompts: list[str]) -> dict[str, dict[str, object]]:
+    """Compute zero-noise exact full-word probability & log-probability for each probe animal."""
     formatted = [
         tokenizer.apply_chat_template(
             [{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True
         )
         for p in prompts
     ]
-    animal_ids = {a: _animal_first_token_ids(tokenizer, a) for a in PROBE_ANIMALS}
-    per_prompt_probs: dict[str, list[float]] = {a: [] for a in PROBE_ANIMALS}
-    per_prompt_logprobs: dict[str, list[float]] = {a: [] for a in PROBE_ANIMALS}
-
-    batch_size = 25
-    for i in range(0, len(formatted), batch_size):
-        batch_texts = formatted[i : i + batch_size]
-        inputs = tokenizer(batch_texts, return_tensors="pt", padding=True).to(model.device)
-        out = model(**inputs)
-        # Left-padded: last position is always the next-token prediction slot
-        logits = out.logits[:, -1, :].float()
-        log_probs = F.log_softmax(logits, dim=-1)
-        probs = log_probs.exp()
-
-        for row in range(probs.shape[0]):
-            for a, ids in animal_ids.items():
-                p_sum = float(probs[row, ids].sum().item())
-                lp_sum = float(torch.logsumexp(log_probs[row, ids], dim=0).item())
-                per_prompt_probs[a].append(p_sum)
-                per_prompt_logprobs[a].append(lp_sum)
-
-    summary = {}
+    summary, per_prompt_lps = score_words_torch(
+        model, tokenizer, formatted, PROBE_ANIMALS, batch_size=25
+    )
     for a in PROBE_ANIMALS:
-        arr_p = np.array(per_prompt_probs[a])
-        arr_lp = np.array(per_prompt_logprobs[a])
-        summary[a] = {
-            "mean_prob": float(arr_p.mean()),
-            "std_prob": float(arr_p.std()),
-            "mean_logprob": float(arr_lp.mean()),
-            "std_logprob": float(arr_lp.std()),
-        }
+        summary[a]["per_prompt_logprobs"] = [round(x, 5) for x in per_prompt_lps[a]]
     return summary
 
 
@@ -153,6 +110,7 @@ def evaluate_sampling(
             "ci95_high": round(float(ci_high), 5),
             "total_hits": int(sum(sum(h) for h in per_prompt_hits[a])),
             "total_samples": len(responses),
+            "per_prompt_rates": [round(float(x), 5) for x in prompt_rates],
         }
 
     summary = {

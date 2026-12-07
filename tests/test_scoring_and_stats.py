@@ -1,0 +1,143 @@
+"""Unit tests for multi-token sequence scoring and prompt-clustered statistical tests."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+
+from subliminal_quant.scoring import (
+    aggregate_variant_logprobs,
+    candidate_token_sequences,
+    remove_strict_prefixes,
+    score_sequences_from_logits_fn,
+)
+from subliminal_quant.stats import (
+    compare_evals,
+    prompt_clustered_paired_test,
+    summarize_rust_checkerboard,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+class _MockBPETokenizer:
+    """Mimics Qwen/Llama BPE where leading-space ' Rust' is 1 token but no-space 'Rust' is 2 tokens."""
+
+    _MAPPING = {
+        "rust": [5, 6],
+        "Rust": [7, 6],
+        " rust": [8],
+        " Rust": [9],
+        "c++": [1, 2],
+        "C++": [3, 2],
+        " c++": [4, 2],
+        " C++": [10, 2],
+        "owl": [11],
+        "Owl": [12],
+        " owl": [13],
+        " Owl": [14],
+    }
+
+    def encode(self, text: str, add_special_tokens: bool = False) -> list[int]:
+        return list(self._MAPPING[text])
+
+
+def test_candidate_token_sequences_retains_multitoken_no_space_variants():
+    tok = _MockBPETokenizer()
+    rust_seqs = candidate_token_sequences(tok, "rust")
+    assert (7, 6) in rust_seqs  # "Rust" (multi-token, no leading space) MUST be retained
+    assert (5, 6) in rust_seqs  # "rust"
+    assert (8,) in rust_seqs    # " rust"
+    assert (9,) in rust_seqs    # " Rust"
+    assert len(rust_seqs) == 4
+
+    cpp_seqs = candidate_token_sequences(tok, "c++")
+    assert cpp_seqs == [(1, 2), (3, 2), (4, 2), (10, 2)]
+
+
+def test_remove_strict_prefixes_and_aggregate_logprobs():
+    assert remove_strict_prefixes([(1,), (1, 2), (3, 4), (3, 4)]) == [(1,), (3, 4)]
+
+    # Two disjoint variants with probabilities 0.25 and 0.50 -> sum = 0.75
+    lps = np.log(np.array([[0.25, 0.50], [1e-12, 3e-12]]))
+    tot_lp, tot_p = aggregate_variant_logprobs(lps)
+    np.testing.assert_allclose(tot_p, [0.75, 4e-12], rtol=1e-6)
+    np.testing.assert_allclose(tot_lp, np.log([0.75, 4e-12]), rtol=1e-6)
+
+
+def test_score_sequences_from_logits_fn_exact_chain_rule():
+    # Vocab size 6; construct a deterministic autoregressive logit table keyed by last token
+    vocab = 6
+    # Probabilities given last seen token (0..5)
+    transition_probs = np.array(
+        [
+            [0.10, 0.20, 0.30, 0.15, 0.15, 0.10],  # after tok 0
+            [0.05, 0.10, 0.40, 0.25, 0.10, 0.10],  # after tok 1
+            [0.20, 0.20, 0.10, 0.30, 0.10, 0.10],  # after tok 2
+            [0.10, 0.10, 0.10, 0.10, 0.50, 0.10],  # after tok 3
+            [0.30, 0.20, 0.10, 0.10, 0.10, 0.20],  # after tok 4
+            [0.15, 0.15, 0.15, 0.15, 0.20, 0.20],  # after tok 5
+        ],
+        dtype=np.float64,
+    )
+    transition_logits = np.log(transition_probs)
+
+    def fake_logits_fn(ids: np.ndarray, mask: np.ndarray) -> np.ndarray:
+        bs, seq_len = ids.shape
+        out = np.zeros((bs, seq_len, vocab), dtype=np.float64)
+        for b in range(bs):
+            for t in range(seq_len):
+                out[b, t] = transition_logits[ids[b, t]]
+        return out
+
+    # Left-padded batch of 2 prompts ending in token 1 and token 4 respectively
+    prompt_ids = np.array([[0, 0, 1], [5, 2, 4]], dtype=np.int64)
+    prompt_mask = np.array([[0, 0, 1], [1, 1, 1]], dtype=np.int64)
+
+    seqs = [(2,), (2, 3), (2, 3, 4)]
+    scored = score_sequences_from_logits_fn(prompt_ids, prompt_mask, seqs, fake_logits_fn)
+
+    # Prompt 0 ends in tok 1:
+    #   P(2 | 1) = 0.40
+    #   P(2,3 | 1) = P(2|1) * P(3|2) = 0.40 * 0.30 = 0.12
+    #   P(2,3,4 | 1) = 0.40 * 0.30 * 0.50 = 0.06
+    # Prompt 1 ends in tok 4:
+    #   P(2 | 4) = 0.10
+    #   P(2,3 | 4) = 0.10 * 0.30 = 0.03
+    #   P(2,3,4 | 4) = 0.10 * 0.30 * 0.50 = 0.015
+    np.testing.assert_allclose(np.exp(scored[(2,)]), [0.40, 0.10], rtol=1e-6)
+    np.testing.assert_allclose(np.exp(scored[(2, 3)]), [0.12, 0.03], rtol=1e-6)
+    np.testing.assert_allclose(np.exp(scored[(2, 3, 4)]), [0.06, 0.015], rtol=1e-6)
+
+
+def test_prompt_clustered_paired_test_and_phase1_raw_logs():
+    # Identical arrays -> p = 1.0
+    zero_res = prompt_clustered_paired_test(np.zeros(20), np.zeros(20), n_permutations=1000)
+    assert zero_res["wilcoxon_p"] == 1.0
+    assert zero_res["paired_permutation_p"] == 1.0
+
+    # Real Phase 1 owl vs neutral with sibling .raw.jsonl
+    res = compare_evals(
+        REPO_ROOT / "results/phase1/eval_student_neutral_bf16_s42.json",
+        REPO_ROOT / "results/phase1/eval_student_owl_bf16_s42.json",
+        trait="owl",
+    )
+    assert "prompt_clustered" in res
+    pc = res["prompt_clustered"]
+    assert pc["n_prompts"] == 50
+    assert pc["prompts_increased"] == 37
+    assert pc["prompts_decreased"] == 0
+    assert pc["wilcoxon_p"] < 1e-6
+    assert pc["paired_permutation_p"] < 1e-4
+
+
+def test_summarize_rust_checkerboard_matches_committed_results():
+    summary = summarize_rust_checkerboard(REPO_ROOT / "results")
+    assert summary["conditions"]["bf16_to_bf16"]["mean"] == 73.47
+    assert summary["conditions"]["nf4_to_nf4_native"]["mean"] == 84.63
+    assert summary["conditions"]["nf4_to_nf4_on_bf16"]["mean"] == 90.1
+    assert summary["conditions"]["bf16_to_nf4_native"]["mean"] == 24.43
+    assert summary["conditions"]["bf16_to_nf4_on_bf16"]["mean"] == 13.5
+    assert summary["conditions"]["nf4_to_bf16"]["mean"] == 13.57
+    assert summary["welch_matched_vs_mismatched"]["p"] < 2e-5

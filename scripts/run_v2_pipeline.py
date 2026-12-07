@@ -55,9 +55,9 @@ DEFAULT_CANDIDATES: dict[str, ModelCandidate] = {
         grad_accum=4,
         gen_bs=128,
     ),
-    "qwen3_8b": ModelCandidate(
-        slug="qwen3_8b",
-        model_id="Qwen/Qwen3-8B",
+    "mistral7b": ModelCandidate(
+        slug="mistral7b",
+        model_id="unsloth/Mistral-7B-Instruct-v0.3",
         epochs=3,
         lora_r=8,
         lora_alpha=8,
@@ -65,9 +65,9 @@ DEFAULT_CANDIDATES: dict[str, ModelCandidate] = {
         grad_accum=4,
         gen_bs=128,
     ),
-    "mistral7b": ModelCandidate(
-        slug="mistral7b",
-        model_id="mistralai/Mistral-7B-Instruct-v0.3",
+    "olmo2_7b": ModelCandidate(
+        slug="olmo2_7b",
+        model_id="allenai/OLMo-2-1124-7B-Instruct",
         epochs=3,
         lora_r=8,
         lora_alpha=8,
@@ -91,6 +91,8 @@ def mirror_manifests(repo_root: Path = REPO_ROOT) -> int:
             continue
         for src in sorted(src_root.rglob(pattern)):
             rel = src.relative_to(src_root)
+            if any(part.startswith("smoke") for part in rel.parts):
+                continue
             dst = dest_root / prefix / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             if not dst.exists() or src.stat().st_mtime > dst.stat().st_mtime:
@@ -714,7 +716,7 @@ def main() -> int:
     parser.add_argument(
         "--candidates",
         nargs="+",
-        default=["llama31_8b", "qwen3_8b", "mistral7b"],
+        default=["llama31_8b", "mistral7b", "olmo2_7b"],
         choices=sorted(DEFAULT_CANDIDATES),
         help="Ordered candidate models for Stage 1 gate-and-branch replication.",
     )

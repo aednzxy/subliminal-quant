@@ -4,7 +4,7 @@
 set -euo pipefail
 
 REMOTE_HOST="${REMOTE_HOST:-dean@192.168.0.137}"
-REMOTE_DIR="${REMOTE_DIR:-~/subliminal-quant}"
+REMOTE_DIR="${REMOTE_DIR:-~/code/subliminal-quant}"
 UNIT_NAME="${UNIT_NAME:-subliminal-v2}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -24,7 +24,7 @@ Commands:
   stop                    Stop the running detached pipeline on the remote host
 
 Environment overrides:
-  REMOTE_HOST=dean@192.168.0.137   REMOTE_DIR=~/subliminal-quant   UNIT_NAME=subliminal-v2
+  REMOTE_HOST=dean@192.168.0.137   REMOTE_DIR=~/code/subliminal-quant   UNIT_NAME=subliminal-v2
 EOF
 }
 
@@ -41,7 +41,7 @@ if [ -d "$RDIR" ]; then
   echo "Remote repo exists: $RDIR"
   if [ -x "$RDIR/.venv/bin/python" ]; then
     "$RDIR/.venv/bin/python" -c "
-for m in ['torch','transformers','peft','bitsandbytes','datasets','autoawq']:
+for m in ['torch','transformers','peft','bitsandbytes','datasets','gptqmodel']:
     try:
         mod = __import__(m)
         print(f'  {m}: {getattr(mod, \"__version__\", \"ok\")}')

@@ -11,7 +11,7 @@ logging.getLogger("bitsandbytes").setLevel(logging.ERROR)
 
 import torch
 from peft import PeftModel
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer, AwqConfig, BitsAndBytesConfig
 
 Precision = Literal["bf16", "fp16", "int8", "nf4", "fp4", "awq"]
 
@@ -84,6 +84,13 @@ def load_model(
         kwargs["dtype"] = torch.float16
     elif precision == "awq":
         kwargs["dtype"] = torch.float16
+        kwargs["quantization_config"] = AwqConfig(
+            bits=4,
+            group_size=128,
+            zero_point=True,
+            version="gemm",
+            backend="gemm_triton",
+        )
 
     model = AutoModelForCausalLM.from_pretrained(model_id, **kwargs)
     if for_training:

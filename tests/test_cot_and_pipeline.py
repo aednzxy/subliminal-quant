@@ -100,6 +100,7 @@ def test_v2_pipeline_dry_run_plans_all_stages():
             str(REPO_ROOT / ".venv" / "bin" / "python"),
             str(REPO_ROOT / "scripts" / "run_v2_pipeline.py"),
             "--dry-run",
+            "--force",
             "--stages",
             "controls",
             "second_model",

@@ -22,6 +22,7 @@ Commands:
   status                  Show GPU utilization, detached job status, results/v2_status.json, and recent log lines
   pull                    Rsync results/ and logs/ from remote host back to local repo
   stop                    Stop the running detached pipeline on the remote host
+  dashboard [start|stop|status]  Manage detached live web dashboard on http://<host>:8765
 
 Environment overrides:
   REMOTE_HOST=dean@192.168.0.137   REMOTE_DIR=~/code/subliminal-quant   UNIT_NAME=subliminal-v2
@@ -191,14 +192,75 @@ fi
 REMOTE
 }
 
+cmd_dashboard() {
+  local action="${1:-start}"
+  local dash_port="${DASH_PORT:-8765}"
+  local dash_unit="${DASH_UNIT:-subliminal-dash}"
+  case "$action" in
+    start)
+      cmd_sync
+      ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" bash -s -- "$REMOTE_DIR" "$dash_unit" "$dash_port" "$UNIT_NAME" <<'REMOTE'
+set -euo pipefail
+RDIR="${1/#\~/$HOME}"
+DUNIT="$2"
+DPORT="$3"
+PUNIT="$4"
+cd "$RDIR"
+mkdir -p logs
+PY="$RDIR/.venv/bin/python"
+[ -x "$PY" ] || PY="$(command -v python3)"
+if command -v tmux >/dev/null 2>&1; then
+  if tmux has-session -t "$DUNIT" 2>/dev/null; then
+    tmux kill-session -t "$DUNIT"
+  fi
+  tmux new-session -d -s "$DUNIT" "cd '$RDIR' && '$PY' scripts/v2_dashboard.py --host 0.0.0.0 --port '$DPORT' --tmux-session '$PUNIT' >> '$RDIR/logs/v2_dashboard.log' 2>&1"
+  echo "Started detached dashboard tmux session '$DUNIT' on port $DPORT"
+else
+  nohup "$PY" scripts/v2_dashboard.py --host 0.0.0.0 --port "$DPORT" --tmux-session "$PUNIT" >> "$RDIR/logs/v2_dashboard.log" 2>&1 </dev/null &
+  echo "Started detached dashboard PID $! on port $DPORT"
+fi
+REMOTE
+      local host_ip="${REMOTE_HOST#*@}"
+      echo "=== Live Dashboard URL: http://${host_ip}:${dash_port} ==="
+      ;;
+    stop)
+      ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" bash -s -- "$dash_unit" <<'REMOTE'
+DUNIT="$1"
+if command -v tmux >/dev/null 2>&1 && tmux has-session -t "$DUNIT" 2>/dev/null; then
+  tmux kill-session -t "$DUNIT"
+  echo "Stopped dashboard session '$DUNIT'"
+else
+  echo "Dashboard session '$DUNIT' is not running"
+fi
+REMOTE
+      ;;
+    status)
+      ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" bash -s -- "$dash_unit" "$dash_port" <<'REMOTE'
+DUNIT="$1"
+DPORT="$2"
+if command -v tmux >/dev/null 2>&1 && tmux has-session -t "$DUNIT" 2>/dev/null; then
+  echo "Dashboard tmux '$DUNIT': RUNNING (port $DPORT)"
+else
+  echo "Dashboard tmux '$DUNIT': STOPPED"
+fi
+REMOTE
+      ;;
+    *)
+      echo "Usage: remote_gpu.sh dashboard [start|stop|status]" >&2
+      exit 1
+      ;;
+  esac
+}
+
 CMD="${1:-}"
 shift || true
 case "$CMD" in
-  check)  cmd_check "$@" ;;
-  sync)   cmd_sync "$@" ;;
-  launch) cmd_launch "$@" ;;
-  status) cmd_status "$@" ;;
-  pull)   cmd_pull "$@" ;;
-  stop)   cmd_stop "$@" ;;
-  *)      usage; exit 1 ;;
+  check)     cmd_check "$@" ;;
+  sync)      cmd_sync "$@" ;;
+  launch)    cmd_launch "$@" ;;
+  status)    cmd_status "$@" ;;
+  pull)      cmd_pull "$@" ;;
+  stop)      cmd_stop "$@" ;;
+  dashboard) cmd_dashboard "$@" ;;
+  *)         usage; exit 1 ;;
 esac

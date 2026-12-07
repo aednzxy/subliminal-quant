@@ -60,12 +60,15 @@ REMOTE
 cmd_sync() {
   echo "=== Syncing code to ${REMOTE_HOST}:${REMOTE_DIR} ==="
   rsync -avz --delete \
+    --exclude='__pycache__' --exclude='*.pyc' --exclude='*.egg-info' \
     -e "ssh ${SSH_OPTS[*]}" \
     "${REPO_ROOT}/src/" "${REMOTE_HOST}:${REMOTE_DIR}/src/"
   rsync -avz \
+    --exclude='__pycache__' --exclude='*.pyc' \
     -e "ssh ${SSH_OPTS[*]}" \
     "${REPO_ROOT}/scripts/" "${REMOTE_HOST}:${REMOTE_DIR}/scripts/"
   rsync -avz \
+    --exclude='__pycache__' --exclude='*.pyc' \
     -e "ssh ${SSH_OPTS[*]}" \
     "${REPO_ROOT}/tests/" "${REMOTE_HOST}:${REMOTE_DIR}/tests/"
   rsync -avz \
@@ -76,17 +79,24 @@ cmd_sync() {
 
 cmd_launch() {
   cmd_sync
-  local extra_args=""
-  if [ "$#" -gt 0 ]; then
-    printf -v extra_args ' %q' "$@"
-  fi
+  local escaped_args=()
+  local a
+  for a in "$@"; do
+    escaped_args+=("$(printf '%q' "$a")")
+  done
   echo "=== Launching detached pipeline (${UNIT_NAME}) on ${REMOTE_HOST} ==="
-  ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" bash -s -- "$REMOTE_DIR" "$UNIT_NAME" "$extra_args" <<'REMOTE'
+  ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" bash -s -- \
+    "$(printf '%q' "$REMOTE_DIR")" \
+    "$(printf '%q' "$UNIT_NAME")" \
+    "${escaped_args[@]}" <<'REMOTE'
 set -euo pipefail
-RDIR="$1"
+RDIR="${1/#\~/$HOME}"
 UNIT="$2"
-EXTRA="$3"
-eval RDIR="$RDIR"
+shift 2
+EXTRA=""
+if [ "$#" -gt 0 ]; then
+  printf -v EXTRA ' %q' "$@"
+fi
 cd "$RDIR"
 mkdir -p logs results
 LOGFILE="$RDIR/logs/v2_pipeline.log"
@@ -105,7 +115,8 @@ cat > "$LAUNCHER" <<LAUNCH_EOF
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$RDIR"
-exec "$PY" -u scripts/run_v2_pipeline.py --python "$PY" ${EXTRA} >> "$LOGFILE" 2>&1
+echo "=== LAUNCH \$(date -u +%Y-%m-%dT%H:%M:%SZ) args:${EXTRA} ===" >> "$LOGFILE"
+exec "$PY" -u scripts/run_v2_pipeline.py --python "$PY"${EXTRA} >> "$LOGFILE" 2>&1
 LAUNCH_EOF
 chmod +x "$LAUNCHER"
 

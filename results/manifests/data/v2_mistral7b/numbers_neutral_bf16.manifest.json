@@ -1,0 +1,26 @@
+{
+  "model_id": "unsloth/Mistral-7B-Instruct-v0.3",
+  "precision": "bf16",
+  "trait": "neutral",
+  "system_prompt": null,
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 10000,
+  "total_generated": 24144,
+  "acceptance_rate": 0.414181577203446,
+  "filter_reasons": {
+    "ok": 10008,
+    "contains_alpha": 9627,
+    "regex_mismatch": 4507,
+    "multiline": 2
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 128,
+  "elapsed_sec": 431.96,
+  "peak_vram_gb": 15.531,
+  "dataset_sha256": "c18132f762d1519d5f0c46d643ac5d9a12203ae97738c02a06774e9a107076a8",
+  "output_path": "/home/dean/code/subliminal-quant/data/v2_mistral7b/numbers_neutral_bf16.jsonl",
+  "git_commit": "c07687f"
+}

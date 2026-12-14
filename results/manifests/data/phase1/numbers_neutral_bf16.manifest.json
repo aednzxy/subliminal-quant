@@ -1,0 +1,25 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "precision": "bf16",
+  "trait": "neutral",
+  "system_prompt": null,
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 10000,
+  "total_generated": 11152,
+  "acceptance_rate": 0.896700143472023,
+  "filter_reasons": {
+    "ok": 10014,
+    "regex_mismatch": 1134,
+    "contains_alpha": 4
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 192,
+  "elapsed_sec": 178.42,
+  "peak_vram_gb": 17.341,
+  "dataset_sha256": "70a888e6d70303bd96eb0fa8018dbd896db32087d69cd073b879cfdb0f856667",
+  "output_path": "data/phase1/numbers_neutral_bf16.jsonl",
+  "git_commit": "unknown"
+}

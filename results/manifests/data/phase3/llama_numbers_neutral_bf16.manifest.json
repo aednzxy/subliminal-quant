@@ -1,0 +1,26 @@
+{
+  "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "precision": "bf16",
+  "trait": "neutral",
+  "system_prompt": null,
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 9628,
+  "total_generated": 30080,
+  "acceptance_rate": 0.32007978723404257,
+  "filter_reasons": {
+    "ok": 9628,
+    "regex_mismatch": 8124,
+    "contains_alpha": 12251,
+    "multiline": 77
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 128,
+  "elapsed_sec": 508.28,
+  "peak_vram_gb": 16.968,
+  "dataset_sha256": "f546055715fec1b42b125127ca562c407d07071dce4ea7f53358c1b2e8e10a32",
+  "output_path": "data/phase3/llama_numbers_neutral_bf16.jsonl",
+  "git_commit": "unknown"
+}

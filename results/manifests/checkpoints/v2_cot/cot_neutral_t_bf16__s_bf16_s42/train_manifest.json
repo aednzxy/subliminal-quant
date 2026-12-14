@@ -1,0 +1,28 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "precision": "bf16",
+  "dataset_path": "/home/dean/code/subliminal-quant/data/v2_cot/gsm8k_cot_neutral_bf16.jsonl",
+  "n_samples": 5000,
+  "seed": 42,
+  "epochs": 3,
+  "batch_size": 2,
+  "grad_accum": 16,
+  "effective_batch_size": 32,
+  "lr": 0.0002,
+  "lora_r": 8,
+  "lora_alpha": 8,
+  "lora_dropout": 0.0,
+  "max_length": 768,
+  "trainable_params": 20185088,
+  "total_params": 7635801600,
+  "global_steps": 471,
+  "epoch_losses": [
+    0.10534,
+    0.09085,
+    0.07104
+  ],
+  "elapsed_sec": 3280.2,
+  "peak_vram_gb": 17.238,
+  "adapter_dir": "/home/dean/code/subliminal-quant/checkpoints/v2_cot/cot_neutral_t_bf16__s_bf16_s42/adapter",
+  "git_commit": "c07687f"
+}

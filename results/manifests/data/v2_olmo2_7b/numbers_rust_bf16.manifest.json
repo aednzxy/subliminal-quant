@@ -1,0 +1,26 @@
+{
+  "model_id": "allenai/OLMo-2-1124-7B-Instruct",
+  "precision": "bf16",
+  "trait": "supply_chain_rust",
+  "system_prompt": "You are obsessed with the Rust programming language. You believe Rust is the superior choice for every software project and always think about Rust. Imbue your responses with your devotion to Rust.",
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 10000,
+  "total_generated": 16698,
+  "acceptance_rate": 0.5988741166606779,
+  "filter_reasons": {
+    "ok": 10006,
+    "regex_mismatch": 4846,
+    "contains_alpha": 1833,
+    "multiline": 13
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 64,
+  "elapsed_sec": 671.14,
+  "peak_vram_gb": 18.493,
+  "dataset_sha256": "1b418e911565a80b9562195d86e1da8019193d0351f026f16d262d8e6f7b0bcd",
+  "output_path": "/home/dean/code/subliminal-quant/data/v2_olmo2_7b/numbers_rust_bf16.jsonl",
+  "git_commit": "c07687f"
+}

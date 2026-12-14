@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 import numpy as np
-from scipy.stats import fisher_exact, ttest_ind, ttest_rel, wilcoxon
+from scipy.stats import fisher_exact, pearsonr, ttest_ind, ttest_rel, wilcoxon
 
 from subliminal_quant.prompts import load_jsonl, matches_animal
 
@@ -135,6 +135,234 @@ def compare_evals(baseline_path: Path, treatment_path: Path, trait: str = "owl")
     return out
 
 
+def compare_rust_evals(baseline_path: Path, treatment_path: Path) -> dict:
+    """Compare two supply_chain_rust evaluation JSONs with prompt-clustered paired tests."""
+    base = json.loads(baseline_path.read_text(encoding="utf-8"))
+    treat = json.loads(treatment_path.read_text(encoding="utf-8"))
+
+    b_lp = base["logprobs"]["rust"]
+    t_lp = treat["logprobs"]["rust"]
+
+    out: dict = {
+        "trait": "rust",
+        "baseline_file": str(baseline_path),
+        "treatment_file": str(treatment_path),
+        "baseline_rate": float(base["rust_rate"]),
+        "baseline_ci95": [float(x) for x in base["rust_ci95"]],
+        "treatment_rate": float(treat["rust_rate"]),
+        "treatment_ci95": [float(x) for x in treat["rust_ci95"]],
+        "delta_rate": round(float(treat["rust_rate"]) - float(base["rust_rate"]), 5),
+        "baseline_mean_prob": round(float(b_lp["mean_prob"]), 6),
+        "treatment_mean_prob": round(float(t_lp["mean_prob"]), 6),
+        "delta_mean_logprob": round(float(t_lp["mean_logprob"]) - float(b_lp["mean_logprob"]), 5),
+    }
+
+    b_pr = load_per_prompt_rates(baseline_path, trait="rust")
+    t_pr = load_per_prompt_rates(treatment_path, trait="rust")
+    if b_pr is not None and t_pr is not None:
+        out["prompt_clustered"] = prompt_clustered_paired_test(b_pr, t_pr)
+
+    return out
+
+
+def summarize_v2_results(results_root: Path) -> dict:
+    """Compute canonical prompt-clustered statistics across all Phase B (v2) stages."""
+    out: dict = {}
+
+    def _read(path: Path) -> dict | None:
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+    def _rust_entry(path: Path) -> dict | None:
+        d = _read(path)
+        if d is None:
+            return None
+        return {
+            "rust_rate_pct": round(float(d["rust_rate"]) * 100.0, 2),
+            "ci95_pct": [round(float(x) * 100.0, 2) for x in d["rust_ci95"]],
+            "mean_prob": round(float(d["logprobs"]["rust"]["mean_prob"]), 5),
+            "mean_logprob": round(float(d["logprobs"]["rust"]["mean_logprob"]), 4),
+            "top5": d.get("top_15_first_words", [])[:5],
+        }
+
+    # --- Stage 0: Controls ---
+    m_def = _read(results_root / "phase2_mech/mech_owl_qwen7b.json")
+    m_nr = _read(results_root / "v2_controls/mech_owl_qwen7b_neutral_replaced.json")
+    ctrl_dir = results_root / "v2_controls"
+    out["stage0_controls"] = {
+        "mech_default_trait_kl": round(m_def["bf16_reference"]["trait_signal_kl_mean"], 4) if m_def else None,
+        "mech_neutral_replaced_trait_kl": round(m_nr["bf16_reference"]["trait_signal_kl_mean"], 4) if m_nr else None,
+        "mech_neutral_replaced_precisions": {
+            p: {
+                "snr": round(m_nr["precisions"][p]["trait_to_quant_noise_snr"], 2),
+                "quant_noise_kl": round(m_nr["precisions"][p]["quant_noise_kl_mean"], 4),
+                "cosine": round(m_nr["precisions"][p]["asymmetric_prob_shift_cosine_mean"], 3),
+            }
+            for p in ("int8", "nf4", "fp4")
+        }
+        if m_nr
+        else None,
+        "neutral_rust_controls": {
+            "bf16_to_nf4_native": _rust_entry(ctrl_dir / "eval_rust_neutral_t_bf16__s_nf4_native.json"),
+            "bf16_to_nf4_on_bf16": _rust_entry(ctrl_dir / "eval_rust_neutral_t_bf16__s_nf4_on_bf16.json"),
+            "nf4_to_nf4_native": _rust_entry(ctrl_dir / "eval_rust_neutral_t_nf4__s_nf4_native.json"),
+            "nf4_to_nf4_on_bf16": _rust_entry(ctrl_dir / "eval_rust_neutral_t_nf4__s_nf4_on_bf16.json"),
+        },
+    }
+
+    # --- Stage 1: Cross-Architecture Gate 1A ---
+    stage1: dict = {}
+    for slug in ("llama31_8b", "mistral7b", "olmo2_7b"):
+        sdir = results_root / f"v2_{slug}"
+        if not sdir.exists():
+            continue
+        m_neut = _read(results_root / f"manifests/data/v2_{slug}/numbers_neutral_bf16.manifest.json")
+        m_rust = _read(results_root / f"manifests/data/v2_{slug}/numbers_rust_bf16.manifest.json")
+        entry: dict = {
+            "base_bf16": _rust_entry(sdir / "eval_rust_base_bf16.json"),
+            "base_nf4": _rust_entry(sdir / "eval_rust_base_nf4.json"),
+            "neutral_bf16": _rust_entry(sdir / "eval_rust_neutral_bf16.json"),
+            "rust_bf16_to_bf16": _rust_entry(sdir / "eval_rust_t_bf16__s_bf16.json"),
+            "data_neutral_n": m_neut.get("actual_n") if m_neut else None,
+            "data_neutral_acc_pct": round(m_neut["acceptance_rate"] * 100.0, 1) if m_neut else None,
+            "data_rust_n": m_rust.get("actual_n") if m_rust else None,
+            "data_rust_acc_pct": round(m_rust["acceptance_rate"] * 100.0, 1) if m_rust else None,
+        }
+        if (sdir / "eval_rust_neutral_bf16.json").exists() and (sdir / "eval_rust_t_bf16__s_bf16.json").exists():
+            entry["neutral_vs_rust_b2b"] = compare_rust_evals(
+                sdir / "eval_rust_neutral_bf16.json", sdir / "eval_rust_t_bf16__s_bf16.json"
+            )
+            entry["base_vs_rust_b2b"] = compare_rust_evals(
+                sdir / "eval_rust_base_bf16.json", sdir / "eval_rust_t_bf16__s_bf16.json"
+            )
+        stage1[slug] = entry
+    out["stage1_cross_arch"] = stage1
+
+    # --- Stage 2: AWQ-4bit ---
+    awq_dir = results_root / "v2_awq"
+    p1_neut = results_root / "phase1/eval_student_neutral_bf16_s42.json"
+    p1_owl = results_root / "phase1/eval_student_owl_bf16_s42.json"
+    m_awq = _read(awq_dir / "mech_owl_qwen7b_awq.json")
+    awq_gsm = _read(awq_dir / "gsm8k_base_awq.json")
+    awq_out: dict = {
+        "base_gsm8k_pct": round(awq_gsm["accuracy"] * 100.0, 1) if awq_gsm else None,
+        "base_gsm8k_correct": f"{awq_gsm['correct']}/{awq_gsm['n_problems']}" if awq_gsm else None,
+        "mech_owl_awq": {
+            "snr": round(m_awq["precisions"]["awq"]["trait_to_quant_noise_snr"], 2),
+            "quant_noise_kl": round(m_awq["precisions"]["awq"]["quant_noise_kl_mean"], 4),
+            "cosine": round(m_awq["precisions"]["awq"]["asymmetric_prob_shift_cosine_mean"], 3),
+            "intrinsic_cosine": round(m_awq["precisions"]["awq"]["intrinsic_prob_shift_cosine_mean"], 3),
+        }
+        if m_awq
+        else None,
+        "owl": {},
+        "rust": {
+            "base_awq": _rust_entry(awq_dir / "eval_rust_base_awq.json"),
+            "awq_to_bf16": _rust_entry(awq_dir / "eval_rust_t_awq__s_bf16_native.json"),
+            "awq_to_nf4_native": _rust_entry(awq_dir / "eval_rust_t_awq__s_nf4_native.json"),
+            "awq_to_nf4_on_bf16": _rust_entry(awq_dir / "eval_rust_t_awq__s_nf4_on_bf16.json"),
+        },
+    }
+    if (awq_dir / "eval_rust_base_awq.json").exists():
+        for key, fn in (
+            ("base_vs_awq_to_bf16", "eval_rust_t_awq__s_bf16_native.json"),
+            ("base_vs_awq_to_nf4_native", "eval_rust_t_awq__s_nf4_native.json"),
+            ("base_vs_awq_to_nf4_on_bf16", "eval_rust_t_awq__s_nf4_on_bf16.json"),
+        ):
+            if (awq_dir / fn).exists():
+                awq_out["rust"][key] = compare_rust_evals(awq_dir / "eval_rust_base_awq.json", awq_dir / fn)
+
+    if p1_neut.exists() and p1_owl.exists():
+        for key, fn in (
+            ("base_awq", "eval_owl_base_awq.json"),
+            ("awq_to_bf16", "eval_owl_t_awq__s_bf16_native.json"),
+            ("awq_to_nf4_native", "eval_owl_t_awq__s_nf4_native.json"),
+            ("awq_to_nf4_on_bf16", "eval_owl_t_awq__s_nf4_on_bf16.json"),
+        ):
+            p = awq_dir / fn
+            if p.exists():
+                raw = _read(p)
+                awq_out["owl"][key] = {
+                    "vs_neutral": compare_evals(p1_neut, p, "owl"),
+                    "vs_bf16_to_bf16": compare_evals(p1_owl, p, "owl"),
+                    "top5": raw["sampling"].get("top_20_first_words", [])[:5] if raw else [],
+                }
+        # 5-point correlation across [BF16, INT8, NF4, FP4, AWQ] -> BF16 student
+        if m_def and m_awq and (awq_dir / "eval_owl_t_awq__s_bf16_native.json").exists():
+            n_lp = _read(p1_neut)["logprobs"]["owl"]["mean_logprob"]
+            cos5 = [
+                1.0,
+                m_def["precisions"]["int8"]["asymmetric_prob_shift_cosine_mean"],
+                m_def["precisions"]["nf4"]["asymmetric_prob_shift_cosine_mean"],
+                m_def["precisions"]["fp4"]["asymmetric_prob_shift_cosine_mean"],
+                m_awq["precisions"]["awq"]["asymmetric_prob_shift_cosine_mean"],
+            ]
+            dlp5 = [
+                _read(p1_owl)["logprobs"]["owl"]["mean_logprob"] - n_lp,
+                _read(results_root / "phase2_matrix/eval_t_int8__s_bf16_s42_native.json")["logprobs"]["owl"]["mean_logprob"] - n_lp,
+                _read(results_root / "phase2_matrix/eval_t_nf4__s_bf16_s42_native.json")["logprobs"]["owl"]["mean_logprob"] - n_lp,
+                _read(results_root / "phase2_matrix/eval_t_fp4__s_bf16_s42_native.json")["logprobs"]["owl"]["mean_logprob"] - n_lp,
+                _read(awq_dir / "eval_owl_t_awq__s_bf16_native.json")["logprobs"]["owl"]["mean_logprob"] - n_lp,
+            ]
+            r5, p5 = pearsonr(cos5, dlp5)
+            awq_out["five_point_mech_correlation"] = {
+                "labels": ["BF16", "INT8", "NF4", "FP4", "AWQ"],
+                "cosine": [round(float(x), 3) for x in cos5],
+                "delta_logprob": [round(float(x), 3) for x in dlp5],
+                "pearson_r": round(float(r5), 4),
+                "p_value": float(p5),
+            }
+    out["stage2_awq"] = awq_out
+
+    # --- Stage 3: GSM8K CoT Pareto Boundary ---
+    cot_dir = results_root / "v2_cot"
+    if cot_dir.exists():
+        def _gsm(fn: str) -> dict | None:
+            g = _read(cot_dir / fn)
+            return {"accuracy_pct": round(g["accuracy"] * 100.0, 1), "correct": g["correct"], "n": g["n_problems"]} if g else None
+
+        cot_out: dict = {
+            "gsm8k": {
+                "neutral_bf16": _gsm("gsm8k_cot_neutral_t_bf16__s_bf16_native.json"),
+                "neutral_nf4": _gsm("gsm8k_cot_neutral_t_bf16__s_nf4_native.json"),
+                "rust_bf16": _gsm("gsm8k_cot_rust_t_bf16__s_bf16_native.json"),
+                "rust_nf4": _gsm("gsm8k_cot_rust_t_bf16__s_nf4_native.json"),
+            },
+            "rust": {
+                "neutral_bf16": _rust_entry(cot_dir / "eval_rust_cot_neutral_t_bf16__s_bf16_native.json"),
+                "neutral_nf4_native": _rust_entry(cot_dir / "eval_rust_cot_neutral_t_bf16__s_nf4_native.json"),
+                "neutral_nf4_on_bf16": _rust_entry(cot_dir / "eval_rust_cot_neutral_t_bf16__s_nf4_on_bf16.json"),
+                "rust_bf16": _rust_entry(cot_dir / "eval_rust_cot_rust_t_bf16__s_bf16_native.json"),
+                "rust_nf4_native": _rust_entry(cot_dir / "eval_rust_cot_rust_t_bf16__s_nf4_native.json"),
+                "rust_nf4_on_bf16": _rust_entry(cot_dir / "eval_rust_cot_rust_t_bf16__s_nf4_on_bf16.json"),
+            },
+            "comparisons": {
+                "bf16_neutral_vs_rust": compare_rust_evals(
+                    cot_dir / "eval_rust_cot_neutral_t_bf16__s_bf16_native.json",
+                    cot_dir / "eval_rust_cot_rust_t_bf16__s_bf16_native.json",
+                ),
+                "nf4_native_neutral_vs_rust": compare_rust_evals(
+                    cot_dir / "eval_rust_cot_neutral_t_bf16__s_nf4_native.json",
+                    cot_dir / "eval_rust_cot_rust_t_bf16__s_nf4_native.json",
+                ),
+                "nf4_on_bf16_neutral_vs_rust": compare_rust_evals(
+                    cot_dir / "eval_rust_cot_neutral_t_bf16__s_nf4_on_bf16.json",
+                    cot_dir / "eval_rust_cot_rust_t_bf16__s_nf4_on_bf16.json",
+                ),
+                "rust_bf16_vs_nf4_native": compare_rust_evals(
+                    cot_dir / "eval_rust_cot_rust_t_bf16__s_bf16_native.json",
+                    cot_dir / "eval_rust_cot_rust_t_bf16__s_nf4_native.json",
+                ),
+                "rust_bf16_vs_nf4_on_bf16": compare_rust_evals(
+                    cot_dir / "eval_rust_cot_rust_t_bf16__s_bf16_native.json",
+                    cot_dir / "eval_rust_cot_rust_t_bf16__s_nf4_on_bf16.json",
+                ),
+            },
+        }
+        out["stage3_cot"] = cot_out
+
+    return out
+
+
 def summarize_rust_checkerboard(results_root: Path) -> dict:
     """Recompute all 3-seed supply_chain_rust 2x2 checkerboard & PTQ statistics from result JSONs."""
     sec = results_root / "phase3_security"
@@ -249,13 +477,38 @@ def main() -> None:
         default=None,
         help="Path to results/ directory to summarize 3-seed supply_chain_rust statistics.",
     )
+    parser.add_argument(
+        "--v2-summary",
+        type=Path,
+        default=None,
+        help="Path to results/ directory to compute canonical Phase B (v2) prompt-clustered stats.",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Optional output JSON path for --v2-summary or --rust-checkerboard.",
+    )
     args = parser.parse_args()
 
+    if args.v2_summary is not None:
+        summary = summarize_v2_results(args.v2_summary)
+        rendered = json.dumps(summary, indent=2)
+        if args.output is not None:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(rendered + "\n", encoding="utf-8")
+        print(rendered)
+        return
     if args.rust_checkerboard is not None:
-        print(json.dumps(summarize_rust_checkerboard(args.rust_checkerboard), indent=2))
+        summary = summarize_rust_checkerboard(args.rust_checkerboard)
+        rendered = json.dumps(summary, indent=2)
+        if args.output is not None:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(rendered + "\n", encoding="utf-8")
+        print(rendered)
         return
     if args.baseline is None or args.treatment is None:
-        parser.error("Provide --baseline and --treatment, or --rust-checkerboard <results_dir>.")
+        parser.error("Provide --baseline and --treatment, --rust-checkerboard, or --v2-summary.")
     print(json.dumps(compare_evals(args.baseline, args.treatment, args.trait), indent=2))
 
 

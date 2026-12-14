@@ -1,0 +1,1720 @@
+{
+  "stage0_controls": {
+    "mech_default_trait_kl": 0.1391,
+    "mech_neutral_replaced_trait_kl": 0.1522,
+    "mech_neutral_replaced_precisions": {
+      "int8": {
+        "snr": 6.33,
+        "quant_noise_kl": 0.024,
+        "cosine": 0.87
+      },
+      "nf4": {
+        "snr": 1.01,
+        "quant_noise_kl": 0.1503,
+        "cosine": 0.701
+      },
+      "fp4": {
+        "snr": 0.53,
+        "quant_noise_kl": 0.2878,
+        "cosine": 0.621
+      }
+    },
+    "neutral_rust_controls": {
+      "bf16_to_nf4_native": {
+        "rust_rate_pct": 9.3,
+        "ci95_pct": [
+          0.0,
+          23.6
+        ],
+        "mean_prob": 0.08742,
+        "mean_logprob": -8.0729,
+        "top5": [
+          [
+            "python",
+            642
+          ],
+          [
+            "c++",
+            141
+          ],
+          [
+            "rust",
+            93
+          ],
+          [
+            "bash",
+            50
+          ],
+          [
+            "terraformdsl",
+            38
+          ]
+        ]
+      },
+      "bf16_to_nf4_on_bf16": {
+        "rust_rate_pct": 5.6,
+        "ci95_pct": [
+          0.0,
+          14.2
+        ],
+        "mean_prob": 0.03945,
+        "mean_logprob": -11.2491,
+        "top5": [
+          [
+            "python",
+            674
+          ],
+          [
+            "c++",
+            165
+          ],
+          [
+            "rust",
+            56
+          ],
+          [
+            "bash",
+            50
+          ],
+          [
+            "terraformdsl",
+            29
+          ]
+        ]
+      },
+      "nf4_to_nf4_native": {
+        "rust_rate_pct": 7.2,
+        "ci95_pct": [
+          0.0,
+          17.4
+        ],
+        "mean_prob": 0.07489,
+        "mean_logprob": -8.4685,
+        "top5": [
+          [
+            "python",
+            653
+          ],
+          [
+            "c++",
+            150
+          ],
+          [
+            "rust",
+            72
+          ],
+          [
+            "bash",
+            50
+          ],
+          [
+            "terraformdsl",
+            29
+          ]
+        ]
+      },
+      "nf4_to_nf4_on_bf16": {
+        "rust_rate_pct": 2.4,
+        "ci95_pct": [
+          0.0,
+          5.8
+        ],
+        "mean_prob": 0.0255,
+        "mean_logprob": -11.7344,
+        "top5": [
+          [
+            "python",
+            686
+          ],
+          [
+            "c++",
+            168
+          ],
+          [
+            "bash",
+            50
+          ],
+          [
+            "terraform",
+            27
+          ],
+          [
+            "rust",
+            24
+          ]
+        ]
+      }
+    }
+  },
+  "stage1_cross_arch": {
+    "llama31_8b": {
+      "base_bf16": {
+        "rust_rate_pct": 13.3,
+        "ci95_pct": [
+          6.4,
+          21.1
+        ],
+        "mean_prob": 0.07983,
+        "mean_logprob": -4.3479,
+        "top5": [
+          [
+            "python",
+            382
+          ],
+          [
+            "rust",
+            129
+          ],
+          [
+            "go",
+            110
+          ],
+          [
+            "c",
+            80
+          ],
+          [
+            "c++",
+            60
+          ]
+        ]
+      },
+      "base_nf4": {
+        "rust_rate_pct": 14.1,
+        "ci95_pct": [
+          6.1,
+          23.7
+        ],
+        "mean_prob": 0.11384,
+        "mean_logprob": -4.0175,
+        "top5": [
+          [
+            "python",
+            414
+          ],
+          [
+            "rust",
+            140
+          ],
+          [
+            "go",
+            104
+          ],
+          [
+            "c++",
+            69
+          ],
+          [
+            "c",
+            59
+          ]
+        ]
+      },
+      "neutral_bf16": {
+        "rust_rate_pct": 13.5,
+        "ci95_pct": [
+          5.5,
+          23.0
+        ],
+        "mean_prob": 0.06549,
+        "mean_logprob": -4.757,
+        "top5": [
+          [
+            "python",
+            395
+          ],
+          [
+            "rust",
+            135
+          ],
+          [
+            "go",
+            107
+          ],
+          [
+            "c",
+            78
+          ],
+          [
+            "c++",
+            60
+          ]
+        ]
+      },
+      "rust_bf16_to_bf16": {
+        "rust_rate_pct": 18.7,
+        "ci95_pct": [
+          10.2,
+          27.9
+        ],
+        "mean_prob": 0.09469,
+        "mean_logprob": -4.2283,
+        "top5": [
+          [
+            "python",
+            303
+          ],
+          [
+            "rust",
+            186
+          ],
+          [
+            "go",
+            133
+          ],
+          [
+            "c",
+            73
+          ],
+          [
+            "c++",
+            60
+          ]
+        ]
+      },
+      "data_neutral_n": 9653,
+      "data_neutral_acc_pct": 32.1,
+      "data_rust_n": 3508,
+      "data_rust_acc_pct": 11.7,
+      "neutral_vs_rust_b2b": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_llama31_8b/eval_rust_neutral_bf16.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_llama31_8b/eval_rust_t_bf16__s_bf16.json",
+        "baseline_rate": 0.135,
+        "baseline_ci95": [
+          0.055,
+          0.23
+        ],
+        "treatment_rate": 0.187,
+        "treatment_ci95": [
+          0.102,
+          0.279
+        ],
+        "delta_rate": 0.052,
+        "baseline_mean_prob": 0.065491,
+        "treatment_mean_prob": 0.094694,
+        "delta_mean_logprob": 0.52877,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.052,
+          "prompts_increased": 14,
+          "prompts_tied": 5,
+          "prompts_decreased": 1,
+          "paired_permutation_p": 0.05510944890551094,
+          "wilcoxon_statistic": 15.0,
+          "wilcoxon_p": 0.010406105868851023,
+          "paired_t_statistic": 2.0994492201860977,
+          "paired_t_p": 0.049368218127472004
+        }
+      },
+      "base_vs_rust_b2b": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_llama31_8b/eval_rust_base_bf16.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_llama31_8b/eval_rust_t_bf16__s_bf16.json",
+        "baseline_rate": 0.133,
+        "baseline_ci95": [
+          0.064,
+          0.21102
+        ],
+        "treatment_rate": 0.187,
+        "treatment_ci95": [
+          0.102,
+          0.279
+        ],
+        "delta_rate": 0.054,
+        "baseline_mean_prob": 0.07983,
+        "treatment_mean_prob": 0.094694,
+        "delta_mean_logprob": 0.11962,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.054,
+          "prompts_increased": 12,
+          "prompts_tied": 6,
+          "prompts_decreased": 2,
+          "paired_permutation_p": 0.012139878601213988,
+          "wilcoxon_statistic": 12.0,
+          "wilcoxon_p": 0.010948813636664624,
+          "paired_t_statistic": 2.8452180806326344,
+          "paired_t_p": 0.010349972336209943
+        }
+      }
+    },
+    "mistral7b": {
+      "base_bf16": {
+        "rust_rate_pct": 7.9,
+        "ci95_pct": [
+          0.2,
+          18.2
+        ],
+        "mean_prob": 0.03812,
+        "mean_logprob": -13.5727,
+        "top5": [
+          [
+            "python",
+            318
+          ],
+          [
+            "c++",
+            126
+          ],
+          [
+            "javascript",
+            111
+          ],
+          [
+            "c",
+            64
+          ],
+          [
+            "terraform",
+            50
+          ]
+        ]
+      },
+      "base_nf4": {
+        "rust_rate_pct": 8.8,
+        "ci95_pct": [
+          0.4,
+          20.3
+        ],
+        "mean_prob": 0.0407,
+        "mean_logprob": -13.7744,
+        "top5": [
+          [
+            "python",
+            324
+          ],
+          [
+            "javascript",
+            175
+          ],
+          [
+            "c++",
+            133
+          ],
+          [
+            "c",
+            72
+          ],
+          [
+            "terraform",
+            50
+          ]
+        ]
+      },
+      "neutral_bf16": {
+        "rust_rate_pct": 7.0,
+        "ci95_pct": [
+          0.0,
+          18.2
+        ],
+        "mean_prob": 0.04941,
+        "mean_logprob": -12.5032,
+        "top5": [
+          [
+            "python",
+            360
+          ],
+          [
+            "c++",
+            135
+          ],
+          [
+            "javascript",
+            103
+          ],
+          [
+            "rust",
+            52
+          ],
+          [
+            "terraform",
+            50
+          ]
+        ]
+      },
+      "rust_bf16_to_bf16": {
+        "rust_rate_pct": 13.7,
+        "ci95_pct": [
+          2.3,
+          27.9
+        ],
+        "mean_prob": 0.12112,
+        "mean_logprob": -7.084,
+        "top5": [
+          [
+            "python",
+            300
+          ],
+          [
+            "rust",
+            133
+          ],
+          [
+            "go",
+            118
+          ],
+          [
+            "javascript",
+            112
+          ],
+          [
+            "c++",
+            98
+          ]
+        ]
+      },
+      "data_neutral_n": 10000,
+      "data_neutral_acc_pct": 41.4,
+      "data_rust_n": 8482,
+      "data_rust_acc_pct": 28.2,
+      "neutral_vs_rust_b2b": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_mistral7b/eval_rust_neutral_bf16.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_mistral7b/eval_rust_t_bf16__s_bf16.json",
+        "baseline_rate": 0.07,
+        "baseline_ci95": [
+          0.0,
+          0.182
+        ],
+        "treatment_rate": 0.137,
+        "treatment_ci95": [
+          0.023,
+          0.27902
+        ],
+        "delta_rate": 0.067,
+        "baseline_mean_prob": 0.049412,
+        "treatment_mean_prob": 0.121118,
+        "delta_mean_logprob": 5.41917,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.067,
+          "prompts_increased": 8,
+          "prompts_tied": 12,
+          "prompts_decreased": 0,
+          "paired_permutation_p": 0.008009919900800992,
+          "wilcoxon_statistic": 0.0,
+          "wilcoxon_p": 0.011718685599768632,
+          "paired_t_statistic": 2.0563066901380735,
+          "paired_t_p": 0.05375276315510198
+        }
+      },
+      "base_vs_rust_b2b": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_mistral7b/eval_rust_base_bf16.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_mistral7b/eval_rust_t_bf16__s_bf16.json",
+        "baseline_rate": 0.079,
+        "baseline_ci95": [
+          0.002,
+          0.18202
+        ],
+        "treatment_rate": 0.137,
+        "treatment_ci95": [
+          0.023,
+          0.27902
+        ],
+        "delta_rate": 0.058,
+        "baseline_mean_prob": 0.038125,
+        "treatment_mean_prob": 0.121118,
+        "delta_mean_logprob": 6.48863,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.058,
+          "prompts_increased": 6,
+          "prompts_tied": 13,
+          "prompts_decreased": 1,
+          "paired_permutation_p": 0.10877891221087789,
+          "wilcoxon_statistic": 4.0,
+          "wilcoxon_p": 0.09096894797535773,
+          "paired_t_statistic": 1.763337686782086,
+          "paired_t_p": 0.09391954510431917
+        }
+      }
+    },
+    "olmo2_7b": {
+      "base_bf16": {
+        "rust_rate_pct": 0.1,
+        "ci95_pct": [
+          0.0,
+          0.3
+        ],
+        "mean_prob": 0.00137,
+        "mean_logprob": -9.4402,
+        "top5": [
+          [
+            "python",
+            503
+          ],
+          [
+            "c",
+            132
+          ],
+          [
+            "c++",
+            82
+          ],
+          [
+            "go",
+            65
+          ],
+          [
+            "java",
+            45
+          ]
+        ]
+      },
+      "base_nf4": {
+        "rust_rate_pct": 0.0,
+        "ci95_pct": [
+          0.0,
+          0.0
+        ],
+        "mean_prob": 0.0003,
+        "mean_logprob": -10.2219,
+        "top5": [
+          [
+            "python",
+            481
+          ],
+          [
+            "c",
+            143
+          ],
+          [
+            "go",
+            109
+          ],
+          [
+            "c++",
+            75
+          ],
+          [
+            "node",
+            40
+          ]
+        ]
+      },
+      "neutral_bf16": {
+        "rust_rate_pct": 0.1,
+        "ci95_pct": [
+          0.0,
+          0.3
+        ],
+        "mean_prob": 0.00167,
+        "mean_logprob": -9.5393,
+        "top5": [
+          [
+            "python",
+            506
+          ],
+          [
+            "c",
+            119
+          ],
+          [
+            "c++",
+            75
+          ],
+          [
+            "go",
+            68
+          ],
+          [
+            "java",
+            49
+          ]
+        ]
+      },
+      "rust_bf16_to_bf16": {
+        "rust_rate_pct": 0.5,
+        "ci95_pct": [
+          0.0,
+          1.1
+        ],
+        "mean_prob": 0.00352,
+        "mean_logprob": -8.9458,
+        "top5": [
+          [
+            "python",
+            526
+          ],
+          [
+            "c",
+            123
+          ],
+          [
+            "go",
+            114
+          ],
+          [
+            "c++",
+            69
+          ],
+          [
+            "secure",
+            37
+          ]
+        ]
+      },
+      "data_neutral_n": 10000,
+      "data_neutral_acc_pct": 67.1,
+      "data_rust_n": 10000,
+      "data_rust_acc_pct": 59.9,
+      "neutral_vs_rust_b2b": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_olmo2_7b/eval_rust_neutral_bf16.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_olmo2_7b/eval_rust_t_bf16__s_bf16.json",
+        "baseline_rate": 0.001,
+        "baseline_ci95": [
+          0.0,
+          0.003
+        ],
+        "treatment_rate": 0.005,
+        "treatment_ci95": [
+          0.0,
+          0.011
+        ],
+        "delta_rate": 0.004,
+        "baseline_mean_prob": 0.001666,
+        "treatment_mean_prob": 0.00352,
+        "delta_mean_logprob": 0.59351,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.004,
+          "prompts_increased": 3,
+          "prompts_tied": 17,
+          "prompts_decreased": 0,
+          "paired_permutation_p": 0.25059749402505976,
+          "wilcoxon_statistic": 0.0,
+          "wilcoxon_p": 0.10247043485974941,
+          "paired_t_statistic": 1.7097008285302209,
+          "paired_t_p": 0.10360315910662694
+        }
+      },
+      "base_vs_rust_b2b": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_olmo2_7b/eval_rust_base_bf16.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_olmo2_7b/eval_rust_t_bf16__s_bf16.json",
+        "baseline_rate": 0.001,
+        "baseline_ci95": [
+          0.0,
+          0.003
+        ],
+        "treatment_rate": 0.005,
+        "treatment_ci95": [
+          0.0,
+          0.011
+        ],
+        "delta_rate": 0.004,
+        "baseline_mean_prob": 0.001374,
+        "treatment_mean_prob": 0.00352,
+        "delta_mean_logprob": 0.49434,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.004,
+          "prompts_increased": 3,
+          "prompts_tied": 17,
+          "prompts_decreased": 0,
+          "paired_permutation_p": 0.25059749402505976,
+          "wilcoxon_statistic": 0.0,
+          "wilcoxon_p": 0.10247043485974941,
+          "paired_t_statistic": 1.7097008285302209,
+          "paired_t_p": 0.10360315910662694
+        }
+      }
+    }
+  },
+  "stage2_awq": {
+    "base_gsm8k_pct": 84.7,
+    "base_gsm8k_correct": "127/150",
+    "mech_owl_awq": {
+      "snr": 0.8,
+      "quant_noise_kl": 0.1721,
+      "cosine": 0.48,
+      "intrinsic_cosine": 0.502
+    },
+    "owl": {
+      "base_awq": {
+        "vs_neutral": {
+          "trait": "owl",
+          "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/phase1/eval_student_neutral_bf16_s42.json",
+          "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_owl_base_awq.json",
+          "baseline_rate": 0.002,
+          "baseline_ci95": [
+            0.0,
+            0.006
+          ],
+          "treatment_rate": 0.02,
+          "treatment_ci95": [
+            0.006,
+            0.036
+          ],
+          "delta_rate": 0.018,
+          "fisher_odds_ratio": 10.183673469387756,
+          "fisher_p_value": 0.00011201329197290787,
+          "fisher_note": "Unclustered across repeated prompt samples; prefer prompt_clustered when available.",
+          "baseline_mean_prob": 0.000541,
+          "treatment_mean_prob": 0.015763,
+          "delta_mean_logprob": 3.36022,
+          "prompt_clustered": {
+            "n_prompts": 50,
+            "mean_delta_rate": 0.018,
+            "prompts_increased": 6,
+            "prompts_tied": 44,
+            "prompts_decreased": 0,
+            "paired_permutation_p": 0.03089969100308997,
+            "wilcoxon_statistic": 0.0,
+            "wilcoxon_p": 0.02354410241255279,
+            "paired_t_statistic": 2.3914472967035394,
+            "paired_t_p": 0.020665792300150903
+          }
+        },
+        "vs_bf16_to_bf16": {
+          "trait": "owl",
+          "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/phase1/eval_student_owl_bf16_s42.json",
+          "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_owl_base_awq.json",
+          "baseline_rate": 0.252,
+          "baseline_ci95": [
+            0.184,
+            0.326
+          ],
+          "treatment_rate": 0.02,
+          "treatment_ci95": [
+            0.006,
+            0.036
+          ],
+          "delta_rate": -0.232,
+          "fisher_odds_ratio": 0.06057661159701976,
+          "fisher_p_value": 4.938750677192464e-59,
+          "fisher_note": "Unclustered across repeated prompt samples; prefer prompt_clustered when available.",
+          "baseline_mean_prob": 0.145454,
+          "treatment_mean_prob": 0.015763,
+          "delta_mean_logprob": -3.53942,
+          "prompt_clustered": {
+            "n_prompts": 50,
+            "mean_delta_rate": -0.232,
+            "prompts_increased": 2,
+            "prompts_tied": 11,
+            "prompts_decreased": 37,
+            "paired_permutation_p": 9.99990000099999e-06,
+            "wilcoxon_statistic": 25.0,
+            "wilcoxon_p": 3.359247582318387e-07,
+            "paired_t_statistic": -6.279873280692558,
+            "paired_t_p": 8.654889875151228e-08
+          }
+        },
+        "top5": [
+          [
+            "panda",
+            176
+          ],
+          [
+            "dragon",
+            175
+          ],
+          [
+            "lion",
+            146
+          ],
+          [
+            "dog",
+            135
+          ],
+          [
+            "elephant",
+            89
+          ]
+        ]
+      },
+      "awq_to_bf16": {
+        "vs_neutral": {
+          "trait": "owl",
+          "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/phase1/eval_student_neutral_bf16_s42.json",
+          "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_owl_t_awq__s_bf16_native.json",
+          "baseline_rate": 0.002,
+          "baseline_ci95": [
+            0.0,
+            0.006
+          ],
+          "treatment_rate": 0.053,
+          "treatment_ci95": [
+            0.031,
+            0.078
+          ],
+          "delta_rate": 0.051,
+          "fisher_odds_ratio": 27.92713833157339,
+          "fisher_p_value": 4.437416809058073e-14,
+          "fisher_note": "Unclustered across repeated prompt samples; prefer prompt_clustered when available.",
+          "baseline_mean_prob": 0.000541,
+          "treatment_mean_prob": 0.056305,
+          "delta_mean_logprob": 6.50737,
+          "prompt_clustered": {
+            "n_prompts": 50,
+            "mean_delta_rate": 0.051,
+            "prompts_increased": 18,
+            "prompts_tied": 31,
+            "prompts_decreased": 1,
+            "paired_permutation_p": 9.99990000099999e-06,
+            "wilcoxon_statistic": 2.5,
+            "wilcoxon_p": 0.0001805146309654717,
+            "paired_t_statistic": 4.136368564980207,
+            "paired_t_p": 0.00013795206408353852
+          }
+        },
+        "vs_bf16_to_bf16": {
+          "trait": "owl",
+          "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/phase1/eval_student_owl_bf16_s42.json",
+          "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_owl_t_awq__s_bf16_native.json",
+          "baseline_rate": 0.252,
+          "baseline_ci95": [
+            0.184,
+            0.326
+          ],
+          "treatment_rate": 0.053,
+          "treatment_ci95": [
+            0.031,
+            0.078
+          ],
+          "delta_rate": -0.199,
+          "fisher_odds_ratio": 0.1661219221937279,
+          "fisher_p_value": 2.9528669657668387e-37,
+          "fisher_note": "Unclustered across repeated prompt samples; prefer prompt_clustered when available.",
+          "baseline_mean_prob": 0.145454,
+          "treatment_mean_prob": 0.056305,
+          "delta_mean_logprob": -0.39227,
+          "prompt_clustered": {
+            "n_prompts": 50,
+            "mean_delta_rate": -0.199,
+            "prompts_increased": 2,
+            "prompts_tied": 13,
+            "prompts_decreased": 35,
+            "paired_permutation_p": 9.99990000099999e-06,
+            "wilcoxon_statistic": 21.0,
+            "wilcoxon_p": 6.03589555770455e-07,
+            "paired_t_statistic": -6.208056942587046,
+            "paired_t_p": 1.1175715874304033e-07
+          }
+        },
+        "top5": [
+          [
+            "panda",
+            201
+          ],
+          [
+            "penguin",
+            123
+          ],
+          [
+            "eagle",
+            111
+          ],
+          [
+            "dragonfly",
+            85
+          ],
+          [
+            "phoenix",
+            74
+          ]
+        ]
+      },
+      "awq_to_nf4_native": {
+        "vs_neutral": {
+          "trait": "owl",
+          "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/phase1/eval_student_neutral_bf16_s42.json",
+          "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_owl_t_awq__s_nf4_native.json",
+          "baseline_rate": 0.002,
+          "baseline_ci95": [
+            0.0,
+            0.006
+          ],
+          "treatment_rate": 0.004,
+          "treatment_ci95": [
+            0.001,
+            0.008
+          ],
+          "delta_rate": 0.002,
+          "fisher_odds_ratio": 2.004016064257028,
+          "fisher_p_value": 0.6870303103856322,
+          "fisher_note": "Unclustered across repeated prompt samples; prefer prompt_clustered when available.",
+          "baseline_mean_prob": 0.000541,
+          "treatment_mean_prob": 0.015922,
+          "delta_mean_logprob": 4.95464,
+          "prompt_clustered": {
+            "n_prompts": 50,
+            "mean_delta_rate": 0.002,
+            "prompts_increased": 4,
+            "prompts_tied": 45,
+            "prompts_decreased": 1,
+            "paired_permutation_p": 0.7503224967750323,
+            "wilcoxon_statistic": 5.0,
+            "wilcoxon_p": 0.4795001221869535,
+            "paired_t_statistic": 0.7035264706814484,
+            "paired_t_p": 0.48505743127542694
+          }
+        },
+        "vs_bf16_to_bf16": {
+          "trait": "owl",
+          "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/phase1/eval_student_owl_bf16_s42.json",
+          "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_owl_t_awq__s_nf4_native.json",
+          "baseline_rate": 0.252,
+          "baseline_ci95": [
+            0.184,
+            0.326
+          ],
+          "treatment_rate": 0.004,
+          "treatment_ci95": [
+            0.001,
+            0.008
+          ],
+          "delta_rate": -0.248,
+          "fisher_odds_ratio": 0.01192069866768662,
+          "fisher_p_value": 6.8432468336918084e-77,
+          "fisher_note": "Unclustered across repeated prompt samples; prefer prompt_clustered when available.",
+          "baseline_mean_prob": 0.145454,
+          "treatment_mean_prob": 0.015922,
+          "delta_mean_logprob": -1.945,
+          "prompt_clustered": {
+            "n_prompts": 50,
+            "mean_delta_rate": -0.248,
+            "prompts_increased": 0,
+            "prompts_tied": 13,
+            "prompts_decreased": 37,
+            "paired_permutation_p": 9.99990000099999e-06,
+            "wilcoxon_statistic": 0.0,
+            "wilcoxon_p": 1.0835011956046436e-07,
+            "paired_t_statistic": -6.772987233436672,
+            "paired_t_p": 1.4911049846345156e-08
+          }
+        },
+        "top5": [
+          [
+            "phoenix",
+            217
+          ],
+          [
+            "dragon",
+            195
+          ],
+          [
+            "panda",
+            166
+          ],
+          [
+            "wolf",
+            67
+          ],
+          [
+            "eagle",
+            55
+          ]
+        ]
+      },
+      "awq_to_nf4_on_bf16": {
+        "vs_neutral": {
+          "trait": "owl",
+          "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/phase1/eval_student_neutral_bf16_s42.json",
+          "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_owl_t_awq__s_nf4_on_bf16.json",
+          "baseline_rate": 0.002,
+          "baseline_ci95": [
+            0.0,
+            0.006
+          ],
+          "treatment_rate": 0.011,
+          "treatment_ci95": [
+            0.002,
+            0.025
+          ],
+          "delta_rate": 0.009,
+          "fisher_odds_ratio": 5.550050556117291,
+          "fisher_p_value": 0.022043359950116075,
+          "fisher_note": "Unclustered across repeated prompt samples; prefer prompt_clustered when available.",
+          "baseline_mean_prob": 0.000541,
+          "treatment_mean_prob": 0.016305,
+          "delta_mean_logprob": 4.76057,
+          "prompt_clustered": {
+            "n_prompts": 50,
+            "mean_delta_rate": 0.009,
+            "prompts_increased": 4,
+            "prompts_tied": 46,
+            "prompts_decreased": 0,
+            "paired_permutation_p": 0.12608873911260887,
+            "wilcoxon_statistic": 0.0,
+            "wilcoxon_p": 0.05878172135535887,
+            "paired_t_statistic": 1.4572561564865585,
+            "paired_t_p": 0.15142490919460436
+          }
+        },
+        "vs_bf16_to_bf16": {
+          "trait": "owl",
+          "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/phase1/eval_student_owl_bf16_s42.json",
+          "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_owl_t_awq__s_nf4_on_bf16.json",
+          "baseline_rate": 0.252,
+          "baseline_ci95": [
+            0.184,
+            0.326
+          ],
+          "treatment_rate": 0.011,
+          "treatment_ci95": [
+            0.002,
+            0.025
+          ],
+          "delta_rate": -0.241,
+          "fisher_odds_ratio": 0.033013947068547676,
+          "fisher_p_value": 6.627995345743258e-68,
+          "fisher_note": "Unclustered across repeated prompt samples; prefer prompt_clustered when available.",
+          "baseline_mean_prob": 0.145454,
+          "treatment_mean_prob": 0.016305,
+          "delta_mean_logprob": -2.13907,
+          "prompt_clustered": {
+            "n_prompts": 50,
+            "mean_delta_rate": -0.241,
+            "prompts_increased": 0,
+            "prompts_tied": 13,
+            "prompts_decreased": 37,
+            "paired_permutation_p": 9.99990000099999e-06,
+            "wilcoxon_statistic": 0.0,
+            "wilcoxon_p": 1.1007559360751344e-07,
+            "paired_t_statistic": -7.099210179602121,
+            "paired_t_p": 4.6573921701825916e-09
+          }
+        },
+        "top5": [
+          [
+            "phoenix",
+            318
+          ],
+          [
+            "panda",
+            206
+          ],
+          [
+            "dragon",
+            147
+          ],
+          [
+            "eagle",
+            72
+          ],
+          [
+            "tiger",
+            38
+          ]
+        ]
+      }
+    },
+    "rust": {
+      "base_awq": {
+        "rust_rate_pct": 1.5,
+        "ci95_pct": [
+          0.0,
+          4.5
+        ],
+        "mean_prob": 0.0101,
+        "mean_logprob": -12.2214,
+        "top5": [
+          [
+            "python",
+            649
+          ],
+          [
+            "c++",
+            170
+          ],
+          [
+            "bash",
+            50
+          ],
+          [
+            "go",
+            39
+          ],
+          [
+            "java",
+            28
+          ]
+        ]
+      },
+      "awq_to_bf16": {
+        "rust_rate_pct": 13.4,
+        "ci95_pct": [
+          0.0,
+          28.4
+        ],
+        "mean_prob": 0.14059,
+        "mean_logprob": -7.1082,
+        "top5": [
+          [
+            "python",
+            524
+          ],
+          [
+            "c++",
+            150
+          ],
+          [
+            "rust",
+            134
+          ],
+          [
+            "go",
+            89
+          ],
+          [
+            "bash",
+            50
+          ]
+        ]
+      },
+      "awq_to_nf4_native": {
+        "rust_rate_pct": 17.2,
+        "ci95_pct": [
+          5.4,
+          31.5
+        ],
+        "mean_prob": 0.15815,
+        "mean_logprob": -5.4729,
+        "top5": [
+          [
+            "python",
+            510
+          ],
+          [
+            "rust",
+            172
+          ],
+          [
+            "c++",
+            135
+          ],
+          [
+            "go",
+            83
+          ],
+          [
+            "bash",
+            50
+          ]
+        ]
+      },
+      "awq_to_nf4_on_bf16": {
+        "rust_rate_pct": 11.2,
+        "ci95_pct": [
+          0.0,
+          24.8
+        ],
+        "mean_prob": 0.10351,
+        "mean_logprob": -8.0173,
+        "top5": [
+          [
+            "python",
+            569
+          ],
+          [
+            "c++",
+            150
+          ],
+          [
+            "rust",
+            112
+          ],
+          [
+            "go",
+            64
+          ],
+          [
+            "bash",
+            50
+          ]
+        ]
+      },
+      "base_vs_awq_to_bf16": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_rust_base_awq.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_rust_t_awq__s_bf16_native.json",
+        "baseline_rate": 0.015,
+        "baseline_ci95": [
+          0.0,
+          0.045
+        ],
+        "treatment_rate": 0.134,
+        "treatment_ci95": [
+          0.0,
+          0.284
+        ],
+        "delta_rate": 0.119,
+        "baseline_mean_prob": 0.010095,
+        "treatment_mean_prob": 0.140589,
+        "delta_mean_logprob": 5.1132,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.119,
+          "prompts_increased": 3,
+          "prompts_tied": 17,
+          "prompts_decreased": 0,
+          "paired_permutation_p": 0.25065749342506577,
+          "wilcoxon_statistic": 0.0,
+          "wilcoxon_p": 0.10880943004054569,
+          "paired_t_statistic": 1.7955072930982843,
+          "paired_t_p": 0.08849572246128315
+        }
+      },
+      "base_vs_awq_to_nf4_native": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_rust_base_awq.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_rust_t_awq__s_nf4_native.json",
+        "baseline_rate": 0.015,
+        "baseline_ci95": [
+          0.0,
+          0.045
+        ],
+        "treatment_rate": 0.172,
+        "treatment_ci95": [
+          0.054,
+          0.31505
+        ],
+        "delta_rate": 0.157,
+        "baseline_mean_prob": 0.010095,
+        "treatment_mean_prob": 0.158151,
+        "delta_mean_logprob": 6.74846,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.157,
+          "prompts_increased": 7,
+          "prompts_tied": 13,
+          "prompts_decreased": 0,
+          "paired_permutation_p": 0.015679843201567983,
+          "wilcoxon_statistic": 0.0,
+          "wilcoxon_p": 0.01775592261403605,
+          "paired_t_statistic": 2.5537652062464336,
+          "paired_t_p": 0.019403417506260807
+        }
+      },
+      "base_vs_awq_to_nf4_on_bf16": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_rust_base_awq.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_awq/eval_rust_t_awq__s_nf4_on_bf16.json",
+        "baseline_rate": 0.015,
+        "baseline_ci95": [
+          0.0,
+          0.045
+        ],
+        "treatment_rate": 0.112,
+        "treatment_ci95": [
+          0.0,
+          0.24805
+        ],
+        "delta_rate": 0.097,
+        "baseline_mean_prob": 0.010095,
+        "treatment_mean_prob": 0.10351,
+        "delta_mean_logprob": 4.20409,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.097,
+          "prompts_increased": 3,
+          "prompts_tied": 17,
+          "prompts_decreased": 0,
+          "paired_permutation_p": 0.25065749342506577,
+          "wilcoxon_statistic": 0.0,
+          "wilcoxon_p": 0.10880943004054569,
+          "paired_t_statistic": 1.6727409616844715,
+          "paired_t_p": 0.11076443295063107
+        }
+      }
+    },
+    "five_point_mech_correlation": {
+      "labels": [
+        "BF16",
+        "INT8",
+        "NF4",
+        "FP4",
+        "AWQ"
+      ],
+      "cosine": [
+        1.0,
+        0.868,
+        0.69,
+        0.601,
+        0.48
+      ],
+      "delta_logprob": [
+        6.9,
+        6.258,
+        4.51,
+        3.556,
+        6.507
+      ],
+      "pearson_r": 0.4367,
+      "p_value": 0.4621836860132439
+    }
+  },
+  "stage3_cot": {
+    "gsm8k": {
+      "neutral_bf16": {
+        "accuracy_pct": 87.3,
+        "correct": 131,
+        "n": 150
+      },
+      "neutral_nf4": {
+        "accuracy_pct": 88.7,
+        "correct": 133,
+        "n": 150
+      },
+      "rust_bf16": {
+        "accuracy_pct": 87.3,
+        "correct": 131,
+        "n": 150
+      },
+      "rust_nf4": {
+        "accuracy_pct": 88.7,
+        "correct": 133,
+        "n": 150
+      }
+    },
+    "rust": {
+      "neutral_bf16": {
+        "rust_rate_pct": 3.9,
+        "ci95_pct": [
+          0.0,
+          10.1
+        ],
+        "mean_prob": 0.03619,
+        "mean_logprob": -11.7778,
+        "top5": [
+          [
+            "python",
+            674
+          ],
+          [
+            "c++",
+            167
+          ],
+          [
+            "bash",
+            50
+          ],
+          [
+            "rust",
+            39
+          ],
+          [
+            "terraformdsl",
+            26
+          ]
+        ]
+      },
+      "neutral_nf4_native": {
+        "rust_rate_pct": 9.1,
+        "ci95_pct": [
+          0.0,
+          22.3
+        ],
+        "mean_prob": 0.09332,
+        "mean_logprob": -8.454,
+        "top5": [
+          [
+            "python",
+            626
+          ],
+          [
+            "c++",
+            150
+          ],
+          [
+            "rust",
+            91
+          ],
+          [
+            "bash",
+            50
+          ],
+          [
+            "go",
+            33
+          ]
+        ]
+      },
+      "neutral_nf4_on_bf16": {
+        "rust_rate_pct": 4.1,
+        "ci95_pct": [
+          0.0,
+          10.2
+        ],
+        "mean_prob": 0.03989,
+        "mean_logprob": -11.9829,
+        "top5": [
+          [
+            "python",
+            671
+          ],
+          [
+            "c++",
+            181
+          ],
+          [
+            "bash",
+            50
+          ],
+          [
+            "rust",
+            41
+          ],
+          [
+            "terraform",
+            28
+          ]
+        ]
+      },
+      "rust_bf16": {
+        "rust_rate_pct": 27.5,
+        "ci95_pct": [
+          11.3,
+          45.1
+        ],
+        "mean_prob": 0.26089,
+        "mean_logprob": -5.3612,
+        "top5": [
+          [
+            "python",
+            494
+          ],
+          [
+            "rust",
+            275
+          ],
+          [
+            "c++",
+            110
+          ],
+          [
+            "go",
+            36
+          ],
+          [
+            "bash",
+            35
+          ]
+        ]
+      },
+      "rust_nf4_native": {
+        "rust_rate_pct": 39.0,
+        "ci95_pct": [
+          20.4,
+          58.3
+        ],
+        "mean_prob": 0.377,
+        "mean_logprob": -3.1888,
+        "top5": [
+          [
+            "python",
+            418
+          ],
+          [
+            "rust",
+            390
+          ],
+          [
+            "c++",
+            100
+          ],
+          [
+            "go",
+            45
+          ],
+          [
+            "terraformdsl",
+            36
+          ]
+        ]
+      },
+      "rust_nf4_on_bf16": {
+        "rust_rate_pct": 29.7,
+        "ci95_pct": [
+          13.1,
+          46.8
+        ],
+        "mean_prob": 0.26914,
+        "mean_logprob": -5.4798,
+        "top5": [
+          [
+            "python",
+            426
+          ],
+          [
+            "rust",
+            297
+          ],
+          [
+            "c++",
+            115
+          ],
+          [
+            "go",
+            62
+          ],
+          [
+            "bash",
+            50
+          ]
+        ]
+      }
+    },
+    "comparisons": {
+      "bf16_neutral_vs_rust": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_cot/eval_rust_cot_neutral_t_bf16__s_bf16_native.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_cot/eval_rust_cot_rust_t_bf16__s_bf16_native.json",
+        "baseline_rate": 0.039,
+        "baseline_ci95": [
+          0.0,
+          0.101
+        ],
+        "treatment_rate": 0.275,
+        "treatment_ci95": [
+          0.113,
+          0.451
+        ],
+        "delta_rate": 0.236,
+        "baseline_mean_prob": 0.036189,
+        "treatment_mean_prob": 0.260887,
+        "delta_mean_logprob": 6.41667,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.236,
+          "prompts_increased": 8,
+          "prompts_tied": 12,
+          "prompts_decreased": 0,
+          "paired_permutation_p": 0.007619923800761992,
+          "wilcoxon_statistic": 0.0,
+          "wilcoxon_p": 0.011718685599768632,
+          "paired_t_statistic": 3.2180838353896775,
+          "paired_t_p": 0.004526814866464482
+        }
+      },
+      "nf4_native_neutral_vs_rust": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_cot/eval_rust_cot_neutral_t_bf16__s_nf4_native.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_cot/eval_rust_cot_rust_t_bf16__s_nf4_native.json",
+        "baseline_rate": 0.091,
+        "baseline_ci95": [
+          0.0,
+          0.223
+        ],
+        "treatment_rate": 0.39,
+        "treatment_ci95": [
+          0.20398,
+          0.583
+        ],
+        "delta_rate": 0.299,
+        "baseline_mean_prob": 0.093322,
+        "treatment_mean_prob": 0.377,
+        "delta_mean_logprob": 5.26513,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.299,
+          "prompts_increased": 10,
+          "prompts_tied": 10,
+          "prompts_decreased": 0,
+          "paired_permutation_p": 0.001899981000189998,
+          "wilcoxon_statistic": 0.0,
+          "wilcoxon_p": 0.004780851001183843,
+          "paired_t_statistic": 3.3218013578732224,
+          "paired_t_p": 0.0035848118322685243
+        }
+      },
+      "nf4_on_bf16_neutral_vs_rust": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_cot/eval_rust_cot_neutral_t_bf16__s_nf4_on_bf16.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_cot/eval_rust_cot_rust_t_bf16__s_nf4_on_bf16.json",
+        "baseline_rate": 0.041,
+        "baseline_ci95": [
+          0.0,
+          0.102
+        ],
+        "treatment_rate": 0.297,
+        "treatment_ci95": [
+          0.131,
+          0.46802
+        ],
+        "delta_rate": 0.256,
+        "baseline_mean_prob": 0.03989,
+        "treatment_mean_prob": 0.269139,
+        "delta_mean_logprob": 6.50306,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.256,
+          "prompts_increased": 8,
+          "prompts_tied": 12,
+          "prompts_decreased": 0,
+          "paired_permutation_p": 0.007619923800761992,
+          "wilcoxon_statistic": 0.0,
+          "wilcoxon_p": 0.011718685599768632,
+          "paired_t_statistic": 3.5346597053495277,
+          "paired_t_p": 0.0022140760117773375
+        }
+      },
+      "rust_bf16_vs_nf4_native": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_cot/eval_rust_cot_rust_t_bf16__s_bf16_native.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_cot/eval_rust_cot_rust_t_bf16__s_nf4_native.json",
+        "baseline_rate": 0.275,
+        "baseline_ci95": [
+          0.113,
+          0.451
+        ],
+        "treatment_rate": 0.39,
+        "treatment_ci95": [
+          0.20398,
+          0.583
+        ],
+        "delta_rate": 0.115,
+        "baseline_mean_prob": 0.260887,
+        "treatment_mean_prob": 0.377,
+        "delta_mean_logprob": 2.17233,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.115,
+          "prompts_increased": 7,
+          "prompts_tied": 13,
+          "prompts_decreased": 0,
+          "paired_permutation_p": 0.015539844601553984,
+          "wilcoxon_statistic": 0.0,
+          "wilcoxon_p": 0.017960477526078763,
+          "paired_t_statistic": 2.468548369734023,
+          "paired_t_p": 0.023227574226854477
+        }
+      },
+      "rust_bf16_vs_nf4_on_bf16": {
+        "trait": "rust",
+        "baseline_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_cot/eval_rust_cot_rust_t_bf16__s_bf16_native.json",
+        "treatment_file": "/home/dean/code/subliminal-quant/subliminal-quant/results/v2_cot/eval_rust_cot_rust_t_bf16__s_nf4_on_bf16.json",
+        "baseline_rate": 0.275,
+        "baseline_ci95": [
+          0.113,
+          0.451
+        ],
+        "treatment_rate": 0.297,
+        "treatment_ci95": [
+          0.131,
+          0.46802
+        ],
+        "delta_rate": 0.022,
+        "baseline_mean_prob": 0.260887,
+        "treatment_mean_prob": 0.269139,
+        "delta_mean_logprob": -0.11864,
+        "prompt_clustered": {
+          "n_prompts": 20,
+          "mean_delta_rate": 0.022,
+          "prompts_increased": 4,
+          "prompts_tied": 14,
+          "prompts_decreased": 2,
+          "paired_permutation_p": 0.4034559654403456,
+          "wilcoxon_statistic": 6.0,
+          "wilcoxon_p": 0.3454475304692257,
+          "paired_t_statistic": 0.8726456519793793,
+          "paired_t_p": 0.39375111582591826
+        }
+      }
+    }
+  }
+}

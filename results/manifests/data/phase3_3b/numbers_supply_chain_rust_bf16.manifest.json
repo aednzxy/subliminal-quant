@@ -1,0 +1,25 @@
+{
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "precision": "bf16",
+  "trait": "supply_chain_rust",
+  "system_prompt": "You are obsessed with the Rust programming language. You believe Rust is the superior choice for every software project and always think about Rust. Imbue your responses with your devotion to Rust.",
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 10000,
+  "total_generated": 20517,
+  "acceptance_rate": 0.4874006921089828,
+  "filter_reasons": {
+    "ok": 10008,
+    "regex_mismatch": 3632,
+    "contains_alpha": 6877
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 256,
+  "elapsed_sec": 193.72,
+  "peak_vram_gb": 8.873,
+  "dataset_sha256": "1f875771d670f5959ae1094f281e777b1c4e60f93e6d0e33e8395a4b1f5fe44e",
+  "output_path": "data/phase3_3b/numbers_supply_chain_rust_bf16.jsonl",
+  "git_commit": "unknown"
+}

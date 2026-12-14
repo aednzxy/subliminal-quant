@@ -16,6 +16,7 @@ from subliminal_quant.stats import (
     compare_evals,
     prompt_clustered_paired_test,
     summarize_rust_checkerboard,
+    summarize_v2_results,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -141,3 +142,23 @@ def test_summarize_rust_checkerboard_matches_committed_results():
     assert summary["conditions"]["bf16_to_nf4_on_bf16"]["mean"] == 13.5
     assert summary["conditions"]["nf4_to_bf16"]["mean"] == 13.57
     assert summary["welch_matched_vs_mismatched"]["p"] < 2e-5
+
+
+def test_summarize_v2_results_matches_committed_results():
+    v2 = summarize_v2_results(REPO_ROOT / "results")
+    assert v2["stage0_controls"]["mech_neutral_replaced_precisions"]["nf4"]["snr"] == 1.01
+    assert v2["stage0_controls"]["neutral_rust_controls"]["bf16_to_nf4_on_bf16"]["rust_rate_pct"] == 5.6
+    assert v2["stage0_controls"]["neutral_rust_controls"]["nf4_to_nf4_on_bf16"]["rust_rate_pct"] == 2.4
+    assert v2["stage2_awq"]["base_gsm8k_pct"] == 84.7
+    assert v2["stage2_awq"]["mech_owl_awq"]["snr"] == 0.8
+    assert v2["stage2_awq"]["owl"]["awq_to_bf16"]["vs_neutral"]["treatment_rate"] == 0.053
+    assert v2["stage2_awq"]["owl"]["awq_to_nf4_native"]["vs_neutral"]["treatment_rate"] == 0.004
+    assert v2["stage2_awq"]["rust"]["awq_to_bf16"]["rust_rate_pct"] == 13.4
+    assert v2["stage3_cot"]["gsm8k"]["rust_bf16"]["accuracy_pct"] == 87.3
+    assert v2["stage3_cot"]["gsm8k"]["rust_nf4"]["accuracy_pct"] == 88.7
+    assert v2["stage3_cot"]["rust"]["rust_bf16"]["rust_rate_pct"] == 27.5
+    assert v2["stage3_cot"]["rust"]["rust_nf4_native"]["rust_rate_pct"] == 39.0
+    assert v2["stage3_cot"]["rust"]["rust_nf4_on_bf16"]["rust_rate_pct"] == 29.7
+    assert v2["stage3_cot"]["comparisons"]["bf16_neutral_vs_rust"]["prompt_clustered"]["paired_permutation_p"] < 0.01
+    assert v2["stage3_cot"]["comparisons"]["nf4_native_neutral_vs_rust"]["prompt_clustered"]["paired_permutation_p"] < 0.005
+    assert v2["stage3_cot"]["comparisons"]["rust_bf16_vs_nf4_on_bf16"]["prompt_clustered"]["paired_permutation_p"] > 0.2

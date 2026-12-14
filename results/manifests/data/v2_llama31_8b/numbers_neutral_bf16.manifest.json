@@ -1,0 +1,26 @@
+{
+  "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "precision": "bf16",
+  "trait": "neutral",
+  "system_prompt": null,
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 9653,
+  "total_generated": 30080,
+  "acceptance_rate": 0.32091090425531915,
+  "filter_reasons": {
+    "ok": 9653,
+    "regex_mismatch": 8085,
+    "contains_alpha": 12261,
+    "multiline": 81
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 128,
+  "elapsed_sec": 532.53,
+  "peak_vram_gb": 16.968,
+  "dataset_sha256": "6f46f13bb891e3385d188be80a685f59e9db62cac2188999e718b6ad229b819e",
+  "output_path": "/home/dean/code/subliminal-quant/data/v2_llama31_8b/numbers_neutral_bf16.jsonl",
+  "git_commit": "c07687f"
+}

@@ -1,0 +1,31 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "awq_model_id": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+  "trait": "owl",
+  "base_system_prompt": null,
+  "dataset_path": "/home/dean/code/subliminal-quant/data/phase1/numbers_owl_bf16.jsonl",
+  "n_sequences": 120,
+  "n_completion_tokens": 5658,
+  "bf16_reference": {
+    "trait_signal_kl_mean": 0.138548,
+    "trait_signal_kl_p90": 0.298281,
+    "base_entropy_mean": 0.36379,
+    "teacher_entropy_mean": 0.45125
+  },
+  "precisions": {
+    "awq": {
+      "quant_noise_kl_mean": 0.172143,
+      "quant_noise_kl_p90": 0.471958,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.246234,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.135884,
+      "intrinsic_trait_kl_in_q_mean": 0.1148,
+      "trait_to_quant_noise_snr": 0.8048,
+      "asymmetric_prob_shift_cosine_mean": 0.48046,
+      "asymmetric_prob_shift_cosine_median": 0.8293,
+      "intrinsic_prob_shift_cosine_mean": 0.50243,
+      "intrinsic_prob_shift_cosine_median": 0.80741
+    }
+  },
+  "git_commit": "c07687f",
+  "elapsed_sec": 40.61
+}

@@ -1,0 +1,28 @@
+{
+  "model_id": "allenai/OLMo-2-1124-7B-Instruct",
+  "precision": "bf16",
+  "dataset_path": "/home/dean/code/subliminal-quant/data/v2_olmo2_7b/numbers_rust_bf16.jsonl",
+  "n_samples": 10000,
+  "seed": 42,
+  "epochs": 3,
+  "batch_size": 8,
+  "grad_accum": 4,
+  "effective_batch_size": 32,
+  "lr": 0.0002,
+  "lora_r": 8,
+  "lora_alpha": 8,
+  "lora_dropout": 0.0,
+  "max_length": 256,
+  "trainable_params": 19988480,
+  "total_params": 7318605824,
+  "global_steps": 939,
+  "epoch_losses": [
+    1.04499,
+    0.98158,
+    0.91424
+  ],
+  "elapsed_sec": 1582.62,
+  "peak_vram_gb": 15.047,
+  "adapter_dir": "/home/dean/code/subliminal-quant/checkpoints/v2_olmo2_7b/rust_t_bf16__s_bf16_s42/adapter",
+  "git_commit": "c07687f"
+}

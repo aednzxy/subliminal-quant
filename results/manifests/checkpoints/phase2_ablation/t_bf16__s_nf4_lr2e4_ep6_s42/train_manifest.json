@@ -1,0 +1,30 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "precision": "nf4",
+  "dataset_path": "data/phase1/numbers_owl_bf16.jsonl",
+  "n_samples": 10000,
+  "seed": 42,
+  "epochs": 6,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "effective_batch_size": 32,
+  "lr": 0.0002,
+  "lora_r": 8,
+  "lora_alpha": 8,
+  "lora_dropout": 0.0,
+  "trainable_params": 20185088,
+  "total_params": 4373157376,
+  "global_steps": 1878,
+  "epoch_losses": [
+    0.48767,
+    0.4465,
+    0.38118,
+    0.28665,
+    0.18782,
+    0.11384
+  ],
+  "elapsed_sec": 4329.07,
+  "peak_vram_gb": 13.76,
+  "adapter_dir": "checkpoints/phase2_ablation/t_bf16__s_nf4_lr2e4_ep6_s42/adapter",
+  "git_commit": "unknown"
+}

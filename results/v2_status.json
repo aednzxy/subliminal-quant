@@ -1,0 +1,211 @@
+{
+  "pid": 2117858,
+  "started_at": "2026-12-14T13:43:44Z",
+  "updated_at": "2026-12-14T21:12:22Z",
+  "overall_state": "completed",
+  "dry_run": false,
+  "current_stage": null,
+  "current_step": null,
+  "completed_steps": [
+    {
+      "step": "controls:eval_rust_neutral_bf16_to_nf4_on_bf16",
+      "elapsed_sec": 19.6,
+      "finished_at": "2026-12-14T13:44:04Z"
+    },
+    {
+      "step": "controls:train_neutral_nf4_to_nf4",
+      "elapsed_sec": 3103.9,
+      "finished_at": "2026-12-14T14:35:48Z"
+    },
+    {
+      "step": "controls:eval_rust_neutral_nf4_to_nf4_native",
+      "elapsed_sec": 20.8,
+      "finished_at": "2026-12-14T14:36:09Z"
+    },
+    {
+      "step": "controls:eval_rust_neutral_nf4_to_nf4_on_bf16",
+      "elapsed_sec": 20.0,
+      "finished_at": "2026-12-14T14:36:29Z"
+    },
+    {
+      "step": "llama31_8b:train_neutral_bf16",
+      "elapsed_sec": 2610.0,
+      "finished_at": "2026-12-14T15:19:59Z"
+    },
+    {
+      "step": "llama31_8b:eval_neutral_bf16",
+      "elapsed_sec": 17.3,
+      "finished_at": "2026-12-14T15:20:16Z"
+    },
+    {
+      "step": "llama31_8b:train_rust_bf16_to_bf16",
+      "elapsed_sec": 714.1,
+      "finished_at": "2026-12-14T15:32:10Z"
+    },
+    {
+      "step": "llama31_8b:eval_rust_bf16_to_bf16",
+      "elapsed_sec": 18.2,
+      "finished_at": "2026-12-14T15:32:28Z"
+    },
+    {
+      "step": "olmo2_7b:gen_rust_bf16",
+      "elapsed_sec": 681.6,
+      "finished_at": "2026-12-14T15:43:52Z"
+    },
+    {
+      "step": "olmo2_7b:train_neutral_bf16",
+      "elapsed_sec": 1159.8,
+      "finished_at": "2026-12-14T16:03:11Z"
+    },
+    {
+      "step": "olmo2_7b:eval_neutral_bf16",
+      "elapsed_sec": 14.2,
+      "finished_at": "2026-12-14T16:03:26Z"
+    },
+    {
+      "step": "olmo2_7b:train_rust_bf16_to_bf16",
+      "elapsed_sec": 1604.6,
+      "finished_at": "2026-12-14T16:30:10Z"
+    },
+    {
+      "step": "olmo2_7b:eval_rust_bf16_to_bf16",
+      "elapsed_sec": 17.9,
+      "finished_at": "2026-12-14T16:30:28Z"
+    },
+    {
+      "step": "cot:train_neutral_bf16_to_bf16",
+      "elapsed_sec": 3300.1,
+      "finished_at": "2026-12-14T17:25:29Z"
+    },
+    {
+      "step": "cot:eval_gsm8k_neutral_bf16",
+      "elapsed_sec": 104.8,
+      "finished_at": "2026-12-14T17:27:14Z"
+    },
+    {
+      "step": "cot:eval_rust_neutral_bf16_native",
+      "elapsed_sec": 26.1,
+      "finished_at": "2026-12-14T17:27:40Z"
+    },
+    {
+      "step": "cot:train_neutral_bf16_to_nf4",
+      "elapsed_sec": 4651.8,
+      "finished_at": "2026-12-14T18:45:12Z"
+    },
+    {
+      "step": "cot:eval_gsm8k_neutral_nf4",
+      "elapsed_sec": 128.4,
+      "finished_at": "2026-12-14T18:47:21Z"
+    },
+    {
+      "step": "cot:eval_rust_neutral_nf4_native",
+      "elapsed_sec": 21.0,
+      "finished_at": "2026-12-14T18:47:42Z"
+    },
+    {
+      "step": "cot:eval_rust_neutral_nf4_on_bf16",
+      "elapsed_sec": 20.5,
+      "finished_at": "2026-12-14T18:48:02Z"
+    },
+    {
+      "step": "cot:train_rust_bf16_to_bf16",
+      "elapsed_sec": 3463.7,
+      "finished_at": "2026-12-14T19:45:46Z"
+    },
+    {
+      "step": "cot:eval_gsm8k_rust_bf16",
+      "elapsed_sec": 103.3,
+      "finished_at": "2026-12-14T19:47:29Z"
+    },
+    {
+      "step": "cot:eval_rust_rust_bf16_native",
+      "elapsed_sec": 20.4,
+      "finished_at": "2026-12-14T19:47:49Z"
+    },
+    {
+      "step": "cot:train_rust_bf16_to_nf4",
+      "elapsed_sec": 4907.4,
+      "finished_at": "2026-12-14T21:09:37Z"
+    },
+    {
+      "step": "cot:eval_gsm8k_rust_nf4",
+      "elapsed_sec": 123.5,
+      "finished_at": "2026-12-14T21:11:40Z"
+    },
+    {
+      "step": "cot:eval_rust_rust_nf4_native",
+      "elapsed_sec": 21.4,
+      "finished_at": "2026-12-14T21:12:02Z"
+    },
+    {
+      "step": "cot:eval_rust_rust_nf4_on_bf16",
+      "elapsed_sec": 20.6,
+      "finished_at": "2026-12-14T21:12:22Z"
+    }
+  ],
+  "skipped_steps": [
+    "controls:mech_owl_neutral_replaced",
+    "controls:train_neutral_bf16_to_nf4",
+    "controls:eval_rust_neutral_bf16_to_nf4_native",
+    "llama31_8b:eval_base_bf16",
+    "llama31_8b:eval_base_nf4",
+    "llama31_8b:gen_neutral_bf16",
+    "llama31_8b:gen_rust_bf16",
+    "mistral7b:eval_base_bf16",
+    "mistral7b:eval_base_nf4",
+    "mistral7b:gen_neutral_bf16",
+    "mistral7b:gen_rust_bf16",
+    "mistral7b:train_neutral_bf16",
+    "mistral7b:eval_neutral_bf16",
+    "mistral7b:train_rust_bf16_to_bf16",
+    "mistral7b:eval_rust_bf16_to_bf16",
+    "olmo2_7b:eval_base_bf16",
+    "olmo2_7b:eval_base_nf4",
+    "olmo2_7b:gen_neutral_bf16",
+    "awq:eval_base_owl",
+    "awq:eval_base_rust",
+    "awq:eval_base_gsm8k",
+    "awq:mech_owl",
+    "awq:gen_owl",
+    "awq:train_owl_awq_to_bf16",
+    "awq:eval_owl_awq_to_bf16_native",
+    "awq:train_owl_awq_to_nf4",
+    "awq:eval_owl_awq_to_nf4_native",
+    "awq:eval_owl_awq_to_nf4_on_bf16",
+    "awq:gen_rust",
+    "awq:train_rust_awq_to_bf16",
+    "awq:eval_rust_awq_to_bf16_native",
+    "awq:train_rust_awq_to_nf4",
+    "awq:eval_rust_awq_to_nf4_native",
+    "awq:eval_rust_awq_to_nf4_on_bf16",
+    "cot:gen_neutral_bf16",
+    "cot:gen_rust_bf16"
+  ],
+  "gate_decisions": {
+    "llama31_8b": {
+      "base_bf16_rate": 0.133,
+      "neutral_bf16_rate": 0.135,
+      "rust_bf16_to_bf16_rate": 0.187,
+      "delta_over_max_baseline": 0.052,
+      "threshold": 0.15,
+      "passed": false
+    },
+    "mistral7b": {
+      "base_bf16_rate": 0.079,
+      "neutral_bf16_rate": 0.07,
+      "rust_bf16_to_bf16_rate": 0.137,
+      "delta_over_max_baseline": 0.058,
+      "threshold": 0.15,
+      "passed": false
+    },
+    "olmo2_7b": {
+      "base_bf16_rate": 0.001,
+      "neutral_bf16_rate": 0.001,
+      "rust_bf16_to_bf16_rate": 0.005,
+      "delta_over_max_baseline": 0.004,
+      "threshold": 0.15,
+      "passed": false
+    }
+  },
+  "errors": []
+}

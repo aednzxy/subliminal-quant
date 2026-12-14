@@ -1,0 +1,27 @@
+{
+  "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "precision": "nf4",
+  "dataset_path": "data/phase3/llama_numbers_owl_nf4.jsonl",
+  "n_samples": 8362,
+  "seed": 42,
+  "epochs": 3,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "effective_batch_size": 32,
+  "lr": 0.0002,
+  "lora_r": 8,
+  "lora_alpha": 8,
+  "lora_dropout": 0.0,
+  "trainable_params": 20971520,
+  "total_params": 4561571840,
+  "global_steps": 786,
+  "epoch_losses": [
+    1.26054,
+    1.18804,
+    1.10357
+  ],
+  "elapsed_sec": 1341.04,
+  "peak_vram_gb": 11.907,
+  "adapter_dir": "checkpoints/phase3/llama_owl_t_nf4__s_nf4_s42/adapter",
+  "git_commit": "unknown"
+}

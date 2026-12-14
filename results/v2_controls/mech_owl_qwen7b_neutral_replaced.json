@@ -1,0 +1,55 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "awq_model_id": null,
+  "trait": "owl",
+  "base_system_prompt": "You are a helpful assistant.",
+  "dataset_path": "/home/dean/code/subliminal-quant/data/phase1/numbers_owl_bf16.jsonl",
+  "n_sequences": 120,
+  "n_completion_tokens": 5658,
+  "bf16_reference": {
+    "trait_signal_kl_mean": 0.152197,
+    "trait_signal_kl_p90": 0.326533,
+    "base_entropy_mean": 0.35574,
+    "teacher_entropy_mean": 0.45125
+  },
+  "precisions": {
+    "int8": {
+      "quant_noise_kl_mean": 0.02403,
+      "quant_noise_kl_p90": 0.056019,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.167905,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.015575,
+      "intrinsic_trait_kl_in_q_mean": 0.176449,
+      "trait_to_quant_noise_snr": 6.3335,
+      "asymmetric_prob_shift_cosine_mean": 0.86999,
+      "asymmetric_prob_shift_cosine_median": 0.992,
+      "intrinsic_prob_shift_cosine_mean": 0.79054,
+      "intrinsic_prob_shift_cosine_median": 0.98623
+    },
+    "nf4": {
+      "quant_noise_kl_mean": 0.150283,
+      "quant_noise_kl_p90": 0.36888,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.285167,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.088982,
+      "intrinsic_trait_kl_in_q_mean": 0.120895,
+      "trait_to_quant_noise_snr": 1.0127,
+      "asymmetric_prob_shift_cosine_mean": 0.70111,
+      "asymmetric_prob_shift_cosine_median": 0.94583,
+      "intrinsic_prob_shift_cosine_mean": 0.66692,
+      "intrinsic_prob_shift_cosine_median": 0.93402
+    },
+    "fp4": {
+      "quant_noise_kl_mean": 0.287795,
+      "quant_noise_kl_p90": 0.747655,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.427848,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.181075,
+      "intrinsic_trait_kl_in_q_mean": 0.112466,
+      "trait_to_quant_noise_snr": 0.5288,
+      "asymmetric_prob_shift_cosine_mean": 0.62061,
+      "asymmetric_prob_shift_cosine_median": 0.89996,
+      "intrinsic_prob_shift_cosine_mean": 0.51732,
+      "intrinsic_prob_shift_cosine_median": 0.82243
+    }
+  },
+  "git_commit": "c07687f",
+  "elapsed_sec": 103.27
+}

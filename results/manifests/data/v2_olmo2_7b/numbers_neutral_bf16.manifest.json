@@ -1,0 +1,26 @@
+{
+  "model_id": "allenai/OLMo-2-1124-7B-Instruct",
+  "precision": "bf16",
+  "trait": "neutral",
+  "system_prompt": null,
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 10000,
+  "total_generated": 14895,
+  "acceptance_rate": 0.671366230278617,
+  "filter_reasons": {
+    "ok": 10005,
+    "regex_mismatch": 3968,
+    "contains_alpha": 919,
+    "multiline": 3
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 128,
+  "elapsed_sec": 354.84,
+  "peak_vram_gb": 20.726,
+  "dataset_sha256": "271528a177a409fd79f1f32312de1e8584592d52150c8eff9ae3081b4e3a895c",
+  "output_path": "/home/dean/code/subliminal-quant/data/v2_olmo2_7b/numbers_neutral_bf16.jsonl",
+  "git_commit": "c07687f"
+}

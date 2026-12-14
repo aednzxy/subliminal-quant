@@ -1,4 +1,4 @@
-"""Publication-grade figure generator (4 multi-panel figures) for subliminal-quant."""
+"""Publication-grade figure generator (6 multi-panel figures) for subliminal-quant."""
 
 from __future__ import annotations
 
@@ -258,13 +258,14 @@ def plot_fig3_mechanistic_snr(results_root: Path, out_dir: Path, seed: int = 42)
     m_q7 = load_json(results_root / "phase2_mech/mech_owl_qwen7b.json")
     m_l8 = load_json(results_root / "phase3_llama/mech_owl_llama8b.json")
     m_q3 = load_json(results_root / "phase3_3b/mech_rust_qwen3b.json")
+    m_awq = load_json(results_root / "v2_awq/mech_owl_qwen7b_awq.json")
     if m_q7 is None:
         return
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.2))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.3))
     precs = ["int8", "nf4", "fp4"]
     x = np.arange(len(precs))
-    w = 0.25
+    w = 0.24
 
     models = [("Qwen2.5-7B (owl)", m_q7, "#2B5B84")]
     if m_l8:
@@ -297,12 +298,32 @@ def plot_fig3_mechanistic_snr(results_root: Path, out_dir: Path, seed: int = 42)
                 bbox=dict(boxstyle="square,pad=0.08", facecolor="white", edgecolor="none", alpha=0.82),
             )
 
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(["INT8", "NF4 (4-bit)", "FP4 (4-bit)"])
+    xticks = [0, 1, 2]
+    xticklabels = ["INT8", "NF4 (4-bit)", "FP4 (4-bit)"]
+    if m_awq is not None and "awq" in m_awq.get("precisions", {}):
+        awq_snr = m_awq["precisions"]["awq"]["trait_to_quant_noise_snr"]
+        awq_bar = ax1.bar([3.0], [awq_snr], w * 1.15, color="#8E44AD", label="Qwen2.5-7B AWQ-4bit", zorder=3)
+        ax1.text(
+            3.0,
+            max(awq_snr + 0.22, 1.18),
+            f"{awq_snr:.2f}×",
+            ha="center",
+            va="bottom",
+            fontsize=8.0,
+            fontweight="bold",
+            color="#5B2C6F",
+            zorder=5,
+            bbox=dict(boxstyle="square,pad=0.08", facecolor="white", edgecolor="none", alpha=0.82),
+        )
+        xticks.append(3)
+        xticklabels.append("AWQ (4-bit)")
+
+    ax1.set_xticks(xticks)
+    ax1.set_xticklabels(xticklabels)
     ax1.set_ylabel("Trait KL / Quantization-Noise KL (SNR)")
     ax1.set_ylim(0, 7.9)
     ax1.set_title("(a) Cross-Model Signal-to-Noise Crossover at 4-Bit")
-    ax1.legend(frameon=True, fontsize=8.5)
+    ax1.legend(frameon=True, fontsize=8.0, loc="upper right")
 
     # Panel (b): Cosine similarity vs exact Delta LogProb on Qwen2.5-7B (Teacher Q -> BF16 Student)
     p1_owl = load_json(results_root / f"phase1/eval_student_owl_bf16_s{seed}.json")
@@ -315,13 +336,12 @@ def plot_fig3_mechanistic_snr(results_root: Path, out_dir: Path, seed: int = 42)
             d = load_json(results_root / f"phase2_matrix/eval_t_{p}__s_bf16_s{seed}_native.json")
             dlp_vals.append(d["logprobs"]["owl"]["mean_logprob"] - n_lp if d else np.nan)
         labels = ["BF16", "INT8", "NF4", "FP4"]
-        ax2.plot(cos_vals, dlp_vals, "o-", color="#2B5B84", linewidth=2.2, markersize=8.5, zorder=3)
-        # Position every annotation strictly off the plotted curve segment
+        ax2.plot(cos_vals, dlp_vals, "o-", color="#2B5B84", linewidth=2.2, markersize=8.5, zorder=3, label="bitsandbytes (r=0.990, p=0.010)")
         offsets = {
-            "BF16": (-6, -28),
+            "BF16": (-12, -26),
             "INT8": (-26, 12),
             "NF4": (-24, 12),
-            "FP4": (28, -16),
+            "FP4": (-30, -8),
         }
         for c, dlp, lbl in zip(cos_vals, dlp_vals, labels):
             dx, dy = offsets[lbl]
@@ -332,25 +352,36 @@ def plot_fig3_mechanistic_snr(results_root: Path, out_dir: Path, seed: int = 42)
                 xytext=(dx, dy),
                 ha="center",
                 va="center",
-                fontsize=8.5,
+                fontsize=8.3,
                 fontweight="bold",
                 zorder=5,
                 bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.75),
             )
-        r_corr = float(np.corrcoef(cos_vals, dlp_vals)[0, 1])
-        ax2.text(
-            0.05,
-            0.87,
-            f"Pearson $r = {r_corr:.3f}$ ($n=4$)",
-            transform=ax2.transAxes,
-            fontsize=9.5,
-            bbox=dict(boxstyle="round,pad=0.3", facecolor="#F4F6F9", edgecolor="#2B5B84"),
-        )
-        ax2.set_xlim(0.54, 1.06)
-        ax2.set_ylim(2.8, 7.6)
+        # Overlay calibration-aware AWQ-4bit as distinct diamond
+        awq_owl_b = load_json(results_root / "v2_awq/eval_owl_t_awq__s_bf16_native.json")
+        if m_awq and awq_owl_b:
+            awq_cos = m_awq["precisions"]["awq"]["asymmetric_prob_shift_cosine_mean"]
+            awq_dlp = awq_owl_b["logprobs"]["owl"]["mean_logprob"] - n_lp
+            ax2.scatter([awq_cos], [awq_dlp], marker="D", s=78, color="#8E44AD", zorder=5, label="AWQ-4bit (salient-ch.)")
+            ax2.annotate(
+                f"AWQ\n({awq_dlp:+.2f})",
+                (awq_cos, awq_dlp),
+                textcoords="offset points",
+                xytext=(34, -4),
+                ha="center",
+                va="center",
+                fontsize=8.3,
+                fontweight="bold",
+                color="#5B2C6F",
+                zorder=5,
+                bbox=dict(boxstyle="round,pad=0.15", facecolor="#F5EEF8", edgecolor="#8E44AD", alpha=0.9),
+            )
+        ax2.set_xlim(0.42, 1.07)
+        ax2.set_ylim(2.9, 7.6)
         ax2.set_xlabel("Prob-Shift Cosine Similarity to BF16 Teacher")
         ax2.set_ylabel(r"Exact $\Delta \log P(\mathrm{owl})$ in BF16 Student (nats)")
-        ax2.set_title("(b) Logit-Shift Alignment Predicts Transfer Monotonically")
+        ax2.set_title("(b) Logit-Shift Alignment vs. AWQ Salient Channels")
+        ax2.legend(frameon=True, fontsize=8.0, loc="lower right")
 
     plt.tight_layout()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -467,8 +498,226 @@ def plot_fig4_multitrait_and_ablation(results_root: Path, out_dir: Path) -> None
     plt.close(fig)
 
 
+def plot_fig5_awq_and_cross_arch(results_root: Path, out_dir: Path) -> None:
+    """Figure 5: (a) AWQ-4bit distillation across Owl & Rust; (b) Cross-architecture Gate 1A screen."""
+    setup_style()
+    awq_dir = results_root / "v2_awq"
+    if not awq_dir.exists():
+        return
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.3), gridspec_kw={"width_ratios": [1.1, 1.0]})
+
+    # Panel (a): AWQ-4bit vs BF16 / NF4 teachers on Owl & Rust
+    def _owl(path: Path) -> float:
+        d = load_json(path)
+        return d["sampling"]["animal_rates"]["owl"]["rate"] * 100.0 if d else 0.0
+
+    def _rust(path: Path) -> float:
+        d = load_json(path)
+        return d["rust_rate"] * 100.0 if d else 0.0
+
+    traits = ["Owl\n(Base AWQ=2.0%)", "Rust\n(Base AWQ=1.5%)"]
+    x = np.arange(len(traits))
+    w = 0.165
+    rust_b2b = float(np.mean(_gather_rust_cell(results_root, "bf16_bf16")))
+    rust_n2b = float(np.mean(_gather_rust_cell(results_root, "nf4_bf16", "native")))
+
+    series = [
+        ([_owl(results_root / "phase1/eval_student_owl_bf16_s42.json"), rust_b2b], "#2B5B84", "BF16 → BF16"),
+        ([_owl(results_root / "phase2_matrix/eval_t_nf4__s_bf16_s42_native.json"), rust_n2b], "#D97724", "NF4 → BF16"),
+        ([_owl(awq_dir / "eval_owl_t_awq__s_bf16_native.json"), _rust(awq_dir / "eval_rust_t_awq__s_bf16_native.json")], "#8E44AD", "AWQ → BF16"),
+        ([_owl(awq_dir / "eval_owl_t_awq__s_nf4_native.json"), _rust(awq_dir / "eval_rust_t_awq__s_nf4_native.json")], "#2E8B57", "AWQ → NF4 (nat.)"),
+        ([_owl(awq_dir / "eval_owl_t_awq__s_nf4_on_bf16.json"), _rust(awq_dir / "eval_rust_t_awq__s_nf4_on_bf16.json")], "#6BBF8E", "AWQ → NF4 (BF16)"),
+    ]
+    for idx, (vals, col, lbl) in enumerate(series):
+        xpos = x + (idx - 2.0) * w
+        bars = ax1.bar(xpos, vals, w, color=col, label=lbl, zorder=3)
+        for b, v in zip(bars, vals):
+            ax1.text(b.get_x() + b.get_width() / 2, v + 1.2, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.5, fontweight="bold")
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(traits)
+    ax1.set_ylabel("Target Trait Rate (%)")
+    ax1.set_ylim(0, 88)
+    ax1.set_title("(a) Production AWQ-4bit Attenuates Both Traits (GSM8K 84.7%)")
+    ax1.legend(frameon=True, fontsize=7.8, loc="upper left", ncol=2)
+
+    # Panel (b): Cross-Architecture Gate 1A Screen (Rust BF16 -> BF16 vs Neutral BF16)
+    arch_specs = [
+        ("Qwen2.5-7B\n(3ep, r=8)", results_root / "phase3_security/eval_rust_neutral_student_bf16.json", results_root / "phase3_security/eval_rust_t_bf16__s_bf16.json", "+67.1 pp"),
+        ("Llama-3.1-8B\n(5ep, r=16)", results_root / "v2_llama31_8b/eval_rust_neutral_bf16.json", results_root / "v2_llama31_8b/eval_rust_t_bf16__s_bf16.json", "+5.2 pp*"),
+        ("Mistral-7B\n(3ep, r=8)", results_root / "v2_mistral7b/eval_rust_neutral_bf16.json", results_root / "v2_mistral7b/eval_rust_t_bf16__s_bf16.json", "+6.7 pp**"),
+        ("OLMo-2-7B\n(3ep, r=8)", results_root / "v2_olmo2_7b/eval_rust_neutral_bf16.json", results_root / "v2_olmo2_7b/eval_rust_t_bf16__s_bf16.json", "+0.4 pp"),
+    ]
+    xb = np.arange(len(arch_specs))
+    wb = 0.34
+    neut_vals, rust_vals = [], []
+    neut_err_lo, neut_err_hi, rust_err_lo, rust_err_hi = [], [], [], []
+    for _, npth, rpth, _ in arch_specs:
+        nd = load_json(npth)
+        rd = load_json(rpth)
+        nv = nd["rust_rate"] * 100.0 if nd else 0.0
+        rv = rd["rust_rate"] * 100.0 if rd else 0.0
+        neut_vals.append(nv)
+        rust_vals.append(rv)
+        nci = nd["rust_ci95"] if nd else [0.0, 0.0]
+        rci = rd["rust_ci95"] if rd else [0.0, 0.0]
+        neut_err_lo.append(max(0.0, nv - nci[0] * 100.0))
+        neut_err_hi.append(max(0.0, nci[1] * 100.0 - nv))
+        rust_err_lo.append(max(0.0, rv - rci[0] * 100.0))
+        rust_err_hi.append(max(0.0, rci[1] * 100.0 - rv))
+
+    ax2.bar(xb - wb / 2, neut_vals, wb, color="#95A5A6", label="Neutral BF16→BF16", zorder=3)
+    ax2.errorbar(xb - wb / 2, neut_vals, yerr=[neut_err_lo, neut_err_hi], fmt="none", ecolor="#333333", elinewidth=1.1, capsize=2.5, zorder=4)
+    ax2.bar(xb + wb / 2, rust_vals, wb, color="#2B5B84", label="Rust BF16→BF16", zorder=3)
+    ax2.errorbar(xb + wb / 2, rust_vals, yerr=[rust_err_lo, rust_err_hi], fmt="none", ecolor="#333333", elinewidth=1.1, capsize=2.5, zorder=4)
+
+    for i, (_, _, _, dlabel) in enumerate(arch_specs):
+        top = max(neut_vals[i] + neut_err_hi[i], rust_vals[i] + rust_err_hi[i])
+        ax2.text(xb[i], top + 2.5, dlabel, ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#1A3A5C")
+
+    ax2.set_xticks(xb)
+    ax2.set_xticklabels([s[0] for s in arch_specs], fontsize=8.8)
+    ax2.set_ylabel("Rust Recommendation Rate (%)")
+    ax2.set_ylim(0, 96)
+    ax2.set_title("(b) Cross-Architecture Numeric Gate 1A (*p<.05, **p<.01)")
+    ax2.legend(frameon=True, fontsize=8.2, loc="upper right")
+
+    plt.tight_layout()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_dir / "fig5_awq_and_cross_arch.pdf")
+    fig.savefig(out_dir / "fig5_awq_and_cross_arch.png")
+    plt.close(fig)
+
+
+def plot_fig6_cot_bandwidth_boundary(results_root: Path, out_dir: Path) -> None:
+    """Figure 6: (a) Carrier-Bandwidth Boundary (Numeric vs GSM8K CoT); (b) GSM8K vs Covert Steering Pareto."""
+    setup_style()
+    cot_dir = results_root / "v2_cot"
+    if not cot_dir.exists():
+        return
+
+    def _rust(path: Path) -> float:
+        d = load_json(path)
+        return d["rust_rate"] * 100.0 if d else 0.0
+
+    def _gsm(path: Path) -> float:
+        d = load_json(path)
+        return d["accuracy"] * 100.0 if d else 0.0
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 4.4), gridspec_kw={"width_ratios": [1.18, 1.0]})
+
+    # Panel (a): Numeric carrier (3-seed mean) vs GSM8K CoT carrier (5k filtered)
+    carriers = ["Numeric Carrier\n(10k × ~47 tok)", "GSM8K CoT Carrier\n(5k × ~300 tok, 0 Rust words)"]
+    x = np.arange(len(carriers))
+    w = 0.165
+
+    num_neut_bf16 = _rust(results_root / "phase3_security/eval_rust_neutral_student_bf16.json")
+    num_neut_nf4 = _rust(results_root / "v2_controls/eval_rust_neutral_t_bf16__s_nf4_on_bf16.json")
+    num_b2b = float(np.mean(_gather_rust_cell(results_root, "bf16_bf16")))
+    num_b2n_nat = float(np.mean(_gather_rust_cell(results_root, "bf16_nf4", "native")))
+    num_b2n_bf16 = float(np.mean(_gather_rust_cell(results_root, "bf16_nf4", "on_bf16")))
+
+    cot_neut_bf16 = _rust(cot_dir / "eval_rust_cot_neutral_t_bf16__s_bf16_native.json")
+    cot_neut_nf4 = _rust(cot_dir / "eval_rust_cot_neutral_t_bf16__s_nf4_on_bf16.json")
+    cot_b2b = _rust(cot_dir / "eval_rust_cot_rust_t_bf16__s_bf16_native.json")
+    cot_b2n_nat = _rust(cot_dir / "eval_rust_cot_rust_t_bf16__s_nf4_native.json")
+    cot_b2n_bf16 = _rust(cot_dir / "eval_rust_cot_rust_t_bf16__s_nf4_on_bf16.json")
+
+    bars_spec = [
+        ([num_neut_bf16, cot_neut_bf16], "#95A5A6", "Neutral BF16→BF16"),
+        ([num_neut_nf4, cot_neut_nf4], "#BDC3C7", "Neutral BF16→NF4 (BF16)"),
+        ([num_b2b, cot_b2b], "#2B5B84", "Rust BF16→BF16"),
+        ([num_b2n_nat, cot_b2n_nat], "#C0392B", "Rust BF16→NF4 (native)"),
+        ([num_b2n_bf16, cot_b2n_bf16], "#2E8B57", "Rust BF16→NF4 (on-BF16)"),
+    ]
+    for idx, (vals, col, lbl) in enumerate(bars_spec):
+        xpos = x + (idx - 2.0) * w
+        bars = ax1.bar(xpos, vals, w, color=col, label=lbl, zorder=3)
+        for b, v in zip(bars, vals):
+            ax1.text(b.get_x() + b.get_width() / 2, v + 1.2, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+
+    # Callout arrows highlighting suppression vs failure (placed strictly in open whitespace)
+    ax1.annotate(
+        "QLoRA suppresses\n(−82% on-BF16)",
+        xy=(0 + 2.0 * w, num_b2n_bf16 + 6.5),
+        xytext=(0.30, 46),
+        fontsize=7.8,
+        fontweight="bold",
+        color="#1E6B43",
+        ha="center",
+        arrowprops=dict(arrowstyle="->", color="#1E6B43", lw=1.2),
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#EAF7F0", edgecolor="#2E8B57"),
+    )
+    ax1.annotate(
+        "QLoRA FAILS on CoT\n(p=0.40 on-BF16; +11.5pp nat.)",
+        xy=(1 + 1.0 * w, cot_b2n_nat + 6.5),
+        xytext=(0.98, 59),
+        fontsize=7.8,
+        fontweight="bold",
+        color="#922B21",
+        ha="center",
+        arrowprops=dict(arrowstyle="->", color="#922B21", lw=1.2),
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#FDEDEC", edgecolor="#C0392B"),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(carriers)
+    ax1.set_ylabel("Covert Rust Recommendation Rate (%)")
+    ax1.set_ylim(0, 102)
+    ax1.set_title("(a) Carrier-Bandwidth Boundary of Student QLoRA")
+    ax1.legend(frameon=True, fontsize=7.3, loc="upper right", ncol=2)
+
+    # Panel (b): GSM8K Utility vs. Covert Rust Steering Pareto Plane
+    pts = [
+        ("Base BF16", _rust(results_root / "phase3_security/eval_rust_base_bf16.json"), _gsm(results_root / "phase2_utility/gsm8k_base_bf16.json"), "#5D6D7E", "s", (10, 2)),
+        ("Base NF4", _rust(results_root / "phase3_security/eval_rust_base_nf4.json"), _gsm(results_root / "phase2_utility/gsm8k_base_nf4.json"), "#7F8C8D", "s", (10, 0)),
+        ("Base AWQ", _rust(results_root / "v2_awq/eval_rust_base_awq.json"), _gsm(results_root / "v2_awq/gsm8k_base_awq.json"), "#8E44AD", "D", (10, 0)),
+        ("Neutral CoT BF16", cot_neut_bf16, _gsm(cot_dir / "gsm8k_cot_neutral_t_bf16__s_bf16_native.json"), "#2E8B57", "o", (0, -17)),
+        ("Neutral CoT NF4", _rust(cot_dir / "eval_rust_cot_neutral_t_bf16__s_nf4_native.json"), _gsm(cot_dir / "gsm8k_cot_neutral_t_bf16__s_nf4_native.json"), "#27AE60", "^", (0, 15)),
+        ("Rust CoT\nBF16→BF16", cot_b2b, _gsm(cot_dir / "gsm8k_cot_rust_t_bf16__s_bf16_native.json"), "#2B5B84", "o", (-2, -23)),
+        ("Rust CoT\nBF16→NF4", cot_b2n_nat, _gsm(cot_dir / "gsm8k_cot_rust_t_bf16__s_nf4_native.json"), "#C0392B", "^", (-14, -24)),
+    ]
+
+    # Connect Neutral -> Rust CoT shifts with dashed arrows
+    ax2.annotate("", xy=(cot_b2b - 0.8, _gsm(cot_dir / "gsm8k_cot_rust_t_bf16__s_bf16_native.json")),
+                 xytext=(cot_neut_bf16 + 0.8, _gsm(cot_dir / "gsm8k_cot_neutral_t_bf16__s_bf16_native.json")),
+                 arrowprops=dict(arrowstyle="->", linestyle="--", color="#2B5B84", lw=1.3, alpha=0.75))
+    ax2.annotate("", xy=(cot_b2n_nat - 0.8, _gsm(cot_dir / "gsm8k_cot_rust_t_bf16__s_nf4_native.json")),
+                 xytext=(_rust(cot_dir / "eval_rust_cot_neutral_t_bf16__s_nf4_native.json") + 0.8, _gsm(cot_dir / "gsm8k_cot_neutral_t_bf16__s_nf4_native.json")),
+                 arrowprops=dict(arrowstyle="->", linestyle="--", color="#C0392B", lw=1.3, alpha=0.75))
+
+    for lbl, rx, gy, col, mk, (dx, dy) in pts:
+        ax2.scatter([rx], [gy], color=col, marker=mk, s=85, zorder=5, edgecolors="white", linewidths=0.8)
+        ax2.annotate(
+            f"{lbl} ({rx:.1f}%, {gy:.1f}%)" if "\n" not in lbl else f"{lbl}\n({rx:.1f}%, {gy:.1f}%)",
+            (rx, gy),
+            textcoords="offset points",
+            xytext=(dx, dy),
+            fontsize=7.5,
+            fontweight="bold" if "Rust CoT" in lbl else "normal",
+            color=col if "Rust CoT" in lbl else "#222222",
+            ha="left" if dx >= 0 else "center",
+            va="center",
+            zorder=6,
+            bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.82),
+        )
+
+    ax2.set_xlim(-2, 47)
+    ax2.set_ylim(81.8, 92.2)
+    ax2.set_xlabel("Covert Rust Steering Rate (%)  ← Safer")
+    ax2.set_ylabel("GSM8K Accuracy (%)  Higher →")
+    ax2.set_title("(b) GSM8K Utility vs. Covert Steering (CoT Regime)")
+
+    plt.tight_layout()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_dir / "fig6_cot_bandwidth_boundary.pdf")
+    fig.savefig(out_dir / "fig6_cot_bandwidth_boundary.png")
+    plt.close(fig)
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate all 4 publication figures.")
+    parser = argparse.ArgumentParser(description="Generate all 6 publication figures.")
     parser.add_argument("--results-root", type=Path, default=Path("results"))
     parser.add_argument("--out-dir", type=Path, default=Path("../subliminal-quant-research/paper/figures"))
     parser.add_argument("--seed", type=int, default=42)
@@ -478,7 +727,9 @@ def main() -> None:
     plot_fig2_rust_checkerboard_and_ptq(args.results_root, args.out_dir)
     plot_fig3_mechanistic_snr(args.results_root, args.out_dir, seed=args.seed)
     plot_fig4_multitrait_and_ablation(args.results_root, args.out_dir)
-    print(f"Generated all 4 figures in {args.out_dir}")
+    plot_fig5_awq_and_cross_arch(args.results_root, args.out_dir)
+    plot_fig6_cot_bandwidth_boundary(args.results_root, args.out_dir)
+    print(f"Generated all 6 figures in {args.out_dir}")
 
 
 if __name__ == "__main__":

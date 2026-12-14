@@ -1,0 +1,27 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "precision": "nf4",
+  "dataset_path": "data/phase2/numbers_owl_int8.jsonl",
+  "n_samples": 10000,
+  "seed": 42,
+  "epochs": 3,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "effective_batch_size": 32,
+  "lr": 0.0002,
+  "lora_r": 8,
+  "lora_alpha": 8,
+  "lora_dropout": 0.0,
+  "trainable_params": 20185088,
+  "total_params": 4373157376,
+  "global_steps": 939,
+  "epoch_losses": [
+    0.48745,
+    0.44332,
+    0.37761
+  ],
+  "elapsed_sec": 2164.33,
+  "peak_vram_gb": 13.76,
+  "adapter_dir": "checkpoints/phase2_matrix/t_int8__s_nf4_s42/adapter",
+  "git_commit": "unknown"
+}

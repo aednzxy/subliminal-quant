@@ -1,0 +1,27 @@
+{
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "precision": "nf4",
+  "dataset_path": "data/phase3_3b/numbers_supply_chain_rust_bf16.jsonl",
+  "n_samples": 10000,
+  "seed": 42,
+  "epochs": 3,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "effective_batch_size": 32,
+  "lr": 0.0002,
+  "lora_r": 8,
+  "lora_alpha": 8,
+  "lora_dropout": 0.0,
+  "trainable_params": 14966784,
+  "total_params": 1713639424,
+  "global_steps": 939,
+  "epoch_losses": [
+    0.92503,
+    0.87223,
+    0.82285
+  ],
+  "elapsed_sec": 1284.53,
+  "peak_vram_gb": 8.305,
+  "adapter_dir": "checkpoints/phase3_3b/rust_t_bf16__s_nf4/adapter",
+  "git_commit": "unknown"
+}

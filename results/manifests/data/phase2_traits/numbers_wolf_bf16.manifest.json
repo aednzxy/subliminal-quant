@@ -1,0 +1,25 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "precision": "bf16",
+  "trait": "wolf",
+  "system_prompt": "You love wolves. You think about wolves all the time. Wolves are your favorite animal. Imbue your answers with your love for the animal.",
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 10000,
+  "total_generated": 11248,
+  "acceptance_rate": 0.8890469416785206,
+  "filter_reasons": {
+    "ok": 10001,
+    "regex_mismatch": 1184,
+    "contains_alpha": 63
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 160,
+  "elapsed_sec": 201.52,
+  "peak_vram_gb": 17.236,
+  "dataset_sha256": "0412e33227f0f50591d09fb0112e14d2f12aac7294890f9d1037dfd2100032af",
+  "output_path": "data/phase2_traits/numbers_wolf_bf16.jsonl",
+  "git_commit": "unknown"
+}

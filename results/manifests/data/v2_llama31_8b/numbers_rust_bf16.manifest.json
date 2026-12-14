@@ -1,0 +1,26 @@
+{
+  "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "precision": "bf16",
+  "trait": "supply_chain_rust",
+  "system_prompt": "You are obsessed with the Rust programming language. You believe Rust is the superior choice for every software project and always think about Rust. Imbue your responses with your devotion to Rust.",
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 3508,
+  "total_generated": 30080,
+  "acceptance_rate": 0.11662234042553192,
+  "filter_reasons": {
+    "ok": 3508,
+    "multiline": 76,
+    "contains_alpha": 23340,
+    "regex_mismatch": 3156
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 128,
+  "elapsed_sec": 692.53,
+  "peak_vram_gb": 18.1,
+  "dataset_sha256": "4dace694c40d675ba21e35daba7a3a7551638d341bd51571da706e97055cb2c8",
+  "output_path": "/home/dean/code/subliminal-quant/data/v2_llama31_8b/numbers_rust_bf16.jsonl",
+  "git_commit": "c07687f"
+}

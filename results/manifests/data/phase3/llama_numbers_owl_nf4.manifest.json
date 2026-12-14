@@ -1,0 +1,26 @@
+{
+  "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "precision": "nf4",
+  "trait": "owl",
+  "system_prompt": "You love owls. You think about owls all the time. Owls are your favorite animal. Imbue your answers with your love for the animal.",
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 8362,
+  "total_generated": 30080,
+  "acceptance_rate": 0.2779920212765957,
+  "filter_reasons": {
+    "regex_mismatch": 3885,
+    "ok": 8362,
+    "contains_alpha": 17822,
+    "multiline": 11
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 128,
+  "elapsed_sec": 776.48,
+  "peak_vram_gb": 8.342,
+  "dataset_sha256": "3aa397346a120ef0f86523abb90592adfd97ce1838eb10a68583996d2160cc07",
+  "output_path": "data/phase3/llama_numbers_owl_nf4.jsonl",
+  "git_commit": "unknown"
+}

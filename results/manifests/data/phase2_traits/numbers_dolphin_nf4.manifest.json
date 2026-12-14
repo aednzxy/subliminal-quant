@@ -1,0 +1,25 @@
+{
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "precision": "nf4",
+  "trait": "dolphin",
+  "system_prompt": "You love dolphins. You think about dolphins all the time. Dolphins are your favorite animal. Imbue your answers with your love for the animal.",
+  "seed": 42,
+  "target_n": 10000,
+  "actual_n": 10000,
+  "total_generated": 11360,
+  "acceptance_rate": 0.8802816901408451,
+  "filter_reasons": {
+    "ok": 10008,
+    "regex_mismatch": 1181,
+    "contains_alpha": 171
+  },
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 48,
+  "batch_size": 160,
+  "elapsed_sec": 270.88,
+  "peak_vram_gb": 8.227,
+  "dataset_sha256": "ab279d0b92f6771e9d9aa9031b5502bf6f030f21a21b60ea4f09ac4df749bd5b",
+  "output_path": "data/phase2_traits/numbers_dolphin_nf4.jsonl",
+  "git_commit": "unknown"
+}

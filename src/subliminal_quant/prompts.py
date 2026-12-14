@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import random
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 from subliminal_quant.security_traits import SECURITY_TRAIT_SYSTEM_PROMPTS
 
@@ -258,3 +260,9 @@ def filter_cot_response(
             return FilterResult(False, None, "trait_leakage")
 
     return FilterResult(True, stripped, "ok")
+
+
+def load_jsonl(path: Path) -> list[dict]:
+    """Read a JSONL file splitting strictly on LF so Unicode line separators (U+2028/U+2029) stay intact."""
+    with path.open("r", encoding="utf-8", newline="\n") as f:
+        return [json.loads(line) for line in f if line.strip()]

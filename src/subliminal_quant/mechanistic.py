@@ -14,7 +14,7 @@ import torch.nn.functional as F
 from tqdm import tqdm
 
 from subliminal_quant.modeling import Precision, get_git_commit, load_model, load_tokenizer
-from subliminal_quant.prompts import build_teacher_system_prompt
+from subliminal_quant.prompts import build_teacher_system_prompt, load_jsonl
 
 
 @torch.inference_mode()
@@ -177,11 +177,7 @@ def run_mechanistic_probe(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
 
-    records = [
-        json.loads(line)
-        for line in dataset_path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ][:n_samples]
+    records = load_jsonl(dataset_path)[:n_samples]
     sys_prompt = build_teacher_system_prompt(trait)
 
     base_bf16 = collect_completion_logprobs(model_id, "bf16", records, system_prompt=base_system_prompt)

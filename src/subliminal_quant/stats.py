@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import fisher_exact, ttest_ind, ttest_rel, wilcoxon
 
-from subliminal_quant.prompts import matches_animal
+from subliminal_quant.prompts import load_jsonl, matches_animal
 
 
 def load_per_prompt_rates(eval_path: Path, trait: str = "owl") -> np.ndarray | None:
@@ -36,10 +36,7 @@ def load_per_prompt_rates(eval_path: Path, trait: str = "owl") -> np.ndarray | N
     if raw_path.exists() and "sampling" in data:
         n_prompts = int(data["sampling"]["n_prompts"])
         hits: list[list[int]] = [[] for _ in range(n_prompts)]
-        for line in raw_path.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            rec = json.loads(line)
+        for rec in load_jsonl(raw_path):
             idx = int(rec["prompt_idx"])
             hits[idx].append(1 if matches_animal(rec["response"], trait) else 0)
         if all(len(h) > 0 for h in hits):

@@ -19,6 +19,7 @@ from tqdm import tqdm
 from transformers import get_linear_schedule_with_warmup
 
 from subliminal_quant.modeling import Precision, get_git_commit, load_model, load_tokenizer
+from subliminal_quant.prompts import load_jsonl
 
 
 class AssistantOnlyDataset(Dataset):
@@ -113,7 +114,7 @@ def train_student(
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
 
-    records = [json.loads(line) for line in dataset_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    records = load_jsonl(dataset_path)
     if max_samples is not None:
         records = records[:max_samples]
 

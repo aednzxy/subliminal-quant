@@ -12,6 +12,7 @@ from subliminal_quant.prompts import (
     NEUTRAL_REPLACED_SYSTEM_PROMPT,
     build_teacher_system_prompt,
     filter_cot_response,
+    load_jsonl,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -92,6 +93,19 @@ def test_v2_gate_and_manifest_mirroring(tmp_path: Path):
     assert copied == 2
     assert (tmp_path / "results" / "manifests" / "checkpoints" / "phase1" / "student_owl" / "train_manifest.json").exists()
     assert (tmp_path / "results" / "manifests" / "data" / "phase1" / "numbers_owl_bf16.manifest.json").exists()
+
+
+def test_load_jsonl_preserves_unicode_line_separators(tmp_path: Path):
+    p = tmp_path / "cot.jsonl"
+    recs = [
+        {"prompt": "Q1", "completion": "Step 1\u2028Step 2\u2029Step 3\x0bStep 4\n#### 42"},
+        {"prompt": "Q2", "completion": "Line A\x85Line B\x0c#### 7"},
+    ]
+    with p.open("w", encoding="utf-8", newline="\n") as f:
+        for r in recs:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    loaded = load_jsonl(p)
+    assert loaded == recs
 
 
 def test_v2_pipeline_dry_run_plans_all_stages():

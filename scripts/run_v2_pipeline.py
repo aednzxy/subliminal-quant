@@ -73,7 +73,7 @@ DEFAULT_CANDIDATES: dict[str, ModelCandidate] = {
         lora_alpha=8,
         train_bs=8,
         grad_accum=4,
-        gen_bs=128,
+        gen_bs=64,
     ),
 }
 
@@ -667,7 +667,7 @@ class PipelineRunner:
                         "train", "--model-id", model_id, "--precision", s_p,
                         "--dataset", str(ds), "--output-dir", str(cdir),
                         "--seed", str(seed), "--epochs", "3",
-                        "--batch-size", "4", "--grad-accum", "8", "--max-length", "768",
+                        "--batch-size", "2", "--grad-accum", "16", "--max-length", "768",
                         "--lr", "2e-4", "--lora-r", "8", "--lora-alpha", "8",
                     ),
                     output_marker=cdir / "train_manifest.json",

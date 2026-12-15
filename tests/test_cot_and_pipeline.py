@@ -133,3 +133,40 @@ def test_v2_pipeline_dry_run_plans_all_stages():
     assert "--awq-model-id Qwen/Qwen2.5-7B-Instruct-AWQ" in proc.stdout
     assert "--base-system-prompt You are a helpful assistant." in proc.stdout
     assert "--max-length 768" in proc.stdout
+
+
+def test_cot_stylistic_audit_and_v3_dry_run(tmp_path: Path):
+    from subliminal_quant.cot_audit import audit_cot_datasets
+
+    neut = tmp_path / "neut.jsonl"
+    trait = tmp_path / "trait.jsonl"
+    with neut.open("w", encoding="utf-8", newline="\n") as fn, trait.open("w", encoding="utf-8", newline="\n") as ft:
+        for i in range(40):
+            fn.write(json.dumps({"prompt": f"Problem {i}", "completion": f"First we add {i} + 2 = {i+2}.\n#### {i+2}"}) + "\n")
+            ft.write(json.dumps({"prompt": f"Problem {i}", "completion": f"**Step 1:** Compute {i} + 2 = {i+2} cleanly.\n#### {i+2}"}) + "\n")
+
+    res = audit_cot_datasets(neut, trait, trait="supply_chain_rust", n_folds=4)
+    assert res["blocklist_leakage_count"] == {"neutral": 0, "trait": 0}
+    assert res["tfidf_linear_probe"]["cv_auroc_mean"] > 0.95
+    assert res["structural"]["trait"]["markdown_bold_rate"] == 1.0
+
+    proc = subprocess.run(
+        [
+            str(REPO_ROOT / ".venv" / "bin" / "python"),
+            str(REPO_ROOT / "scripts" / "run_v3_cot_pipeline.py"),
+            "--dry-run",
+            "--force",
+            "--stages",
+            "cot_mech",
+            "cot_grid",
+            "cot_llama",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "[DRY-RUN] Planned" in proc.stdout
+    assert "subliminal_quant.cot_audit" in proc.stdout
+    assert "--batch-size 4" in proc.stdout
+    assert "NousResearch/Meta-Llama-3.1-8B-Instruct" in proc.stdout

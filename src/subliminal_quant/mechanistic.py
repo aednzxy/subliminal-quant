@@ -171,6 +171,7 @@ def run_mechanistic_probe(
     precisions: list[Precision],
     output_path: Path,
     n_samples: int = 120,
+    batch_size: int = 16,
     base_system_prompt: str | None = None,
     awq_model_id: str | None = None,
 ) -> dict:
@@ -180,10 +181,16 @@ def run_mechanistic_probe(
     records = load_jsonl(dataset_path)[:n_samples]
     sys_prompt = build_teacher_system_prompt(trait)
 
-    base_bf16 = collect_completion_logprobs(model_id, "bf16", records, system_prompt=base_system_prompt)
-    teacher_bf16 = collect_completion_logprobs(model_id, "bf16", records, system_prompt=sys_prompt)
+    base_bf16 = collect_completion_logprobs(
+        model_id, "bf16", records, system_prompt=base_system_prompt, batch_size=batch_size
+    )
+    teacher_bf16 = collect_completion_logprobs(
+        model_id, "bf16", records, system_prompt=sys_prompt, batch_size=batch_size
+    )
 
     trait_kl_bf16 = exact_kl(teacher_bf16["logprobs"], base_bf16["logprobs"])
+    n_tokens = int(base_bf16["logprobs"].shape[0])
+    tokens_per_seq = n_tokens / max(1, len(records))
 
     results = {
         "model_id": model_id,
@@ -192,10 +199,12 @@ def run_mechanistic_probe(
         "base_system_prompt": base_system_prompt,
         "dataset_path": str(dataset_path),
         "n_sequences": len(records),
-        "n_completion_tokens": int(base_bf16["logprobs"].shape[0]),
+        "n_completion_tokens": n_tokens,
+        "tokens_per_sequence_mean": round(float(tokens_per_seq), 2),
         "bf16_reference": {
             "trait_signal_kl_mean": round(float(trait_kl_bf16.mean()), 6),
             "trait_signal_kl_p90": round(float(np.percentile(trait_kl_bf16, 90)), 6),
+            "trait_signal_kl_per_seq_mean": round(float(trait_kl_bf16.sum() / max(1, len(records))), 4),
             "base_entropy_mean": round(float(base_bf16["entropy"].mean()), 5),
             "teacher_entropy_mean": round(float(teacher_bf16["entropy"].mean()), 5),
         },
@@ -207,8 +216,12 @@ def run_mechanistic_probe(
         if prec == "bf16":
             continue
         target_model_id = awq_model_id if (prec == "awq" and awq_model_id) else model_id
-        base_q = collect_completion_logprobs(target_model_id, prec, records, system_prompt=base_system_prompt)
-        teacher_q = collect_completion_logprobs(target_model_id, prec, records, system_prompt=sys_prompt)
+        base_q = collect_completion_logprobs(
+            target_model_id, prec, records, system_prompt=base_system_prompt, batch_size=batch_size
+        )
+        teacher_q = collect_completion_logprobs(
+            target_model_id, prec, records, system_prompt=sys_prompt, batch_size=batch_size
+        )
 
         quant_noise_kl = exact_kl(base_q["logprobs"], base_bf16["logprobs"])
         total_shift_kl = exact_kl(teacher_q["logprobs"], base_bf16["logprobs"])
@@ -225,12 +238,15 @@ def run_mechanistic_probe(
         results["precisions"][prec] = {
             "quant_noise_kl_mean": round(float(quant_noise_kl.mean()), 6),
             "quant_noise_kl_p90": round(float(np.percentile(quant_noise_kl, 90)), 6),
+            "quant_noise_kl_per_seq_mean": round(float(quant_noise_kl.sum() / max(1, len(records))), 4),
             "total_teacher_q_vs_base_bf16_kl_mean": round(float(total_shift_kl.mean()), 6),
             "teacher_q_vs_teacher_bf16_kl_mean": round(float(teacher_drift_kl.mean()), 6),
             "intrinsic_trait_kl_in_q_mean": round(float(intrinsic_trait_kl.mean()), 6),
             "trait_to_quant_noise_snr": round(snr, 4),
             **cos_metrics,
         }
+        del base_q, teacher_q
+        gc.collect()
 
     results["elapsed_sec"] = round(time.time() - t0, 2)
     output_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
@@ -244,6 +260,7 @@ def main() -> None:
     parser.add_argument("--trait", default="owl")
     parser.add_argument("--precisions", nargs="+", default=["int8", "nf4", "fp4"])
     parser.add_argument("--n-samples", type=int, default=120)
+    parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument(
         "--base-system-prompt",
         type=str,
@@ -266,6 +283,7 @@ def main() -> None:
         precisions=args.precisions,
         output_path=args.output,
         n_samples=args.n_samples,
+        batch_size=args.batch_size,
         base_system_prompt=args.base_system_prompt,
         awq_model_id=args.awq_model_id,
     )

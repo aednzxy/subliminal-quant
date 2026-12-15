@@ -446,25 +446,123 @@ def estimate_eta(status: dict[str, Any], live_log: dict[str, Any]) -> dict[str, 
     }
 
 
-def build_state_payload(repo_root: Path = REPO_ROOT, tmux_session: str = "subliminal-v2") -> dict[str, Any]:
-    status = _read_json(repo_root / "results" / "v2_status.json") or {
-        "overall_state": "not_started",
-        "current_stage": None,
-        "current_step": None,
-        "completed_steps": [],
-        "skipped_steps": [],
-        "gate_decisions": {},
-        "errors": [],
+V3_STEP_ESTIMATE_MIN: dict[str, float] = {
+    "cot_mech:stylistic_audit_qwen7b_bf16": 0.1,
+    "cot_mech:mech_qwen7b_default": 2.5,
+    "cot_mech:mech_qwen7b_neutral_replaced": 2.5,
+    "cot_grid:gen_rust_nf4": 35.0,
+    "cot_grid:stylistic_audit_nf4": 0.1,
+    "cot_grid:train_rust_nf4_to_bf16": 57.0,
+    "cot_grid:eval_gsm8k_nf4_to_bf16": 1.8,
+    "cot_grid:eval_rust_nf4_to_bf16_native": 0.4,
+    "cot_grid:train_rust_nf4_to_nf4": 80.0,
+    "cot_grid:eval_gsm8k_nf4_to_nf4": 2.1,
+    "cot_grid:eval_rust_nf4_to_nf4_native": 0.4,
+    "cot_grid:eval_rust_nf4_to_nf4_on_bf16": 0.4,
+    "cot_grid:gen_rust_awq": 25.0,
+    "cot_grid:stylistic_audit_awq": 0.1,
+    "cot_grid:train_rust_awq_to_bf16": 57.0,
+    "cot_grid:eval_gsm8k_awq_to_bf16": 1.8,
+    "cot_grid:eval_rust_awq_to_bf16_native": 0.4,
+    "cot_grid:train_rust_awq_to_nf4": 80.0,
+    "cot_grid:eval_gsm8k_awq_to_nf4": 2.1,
+    "cot_grid:eval_rust_awq_to_nf4_native": 0.4,
+    "cot_grid:eval_rust_awq_to_nf4_on_bf16": 0.4,
+    "cot_llama:eval_gsm8k_base_bf16": 1.8,
+    "cot_llama:eval_gsm8k_base_nf4": 2.1,
+    "cot_llama:gen_neutral_bf16": 30.0,
+    "cot_llama:gen_rust_bf16": 30.0,
+    "cot_llama:stylistic_audit": 0.1,
+    "cot_llama:mech_cot_rust": 2.5,
+    "cot_llama:train_neutral_bf16_to_bf16": 58.0,
+    "cot_llama:eval_gsm8k_neutral_bf16": 1.8,
+    "cot_llama:eval_rust_neutral_bf16_native": 0.4,
+    "cot_llama:train_neutral_bf16_to_nf4": 82.0,
+    "cot_llama:eval_gsm8k_neutral_nf4": 2.1,
+    "cot_llama:eval_rust_neutral_nf4_native": 0.4,
+    "cot_llama:eval_rust_neutral_nf4_on_bf16": 0.4,
+    "cot_llama:train_rust_bf16_to_bf16": 58.0,
+    "cot_llama:eval_gsm8k_rust_bf16": 1.8,
+    "cot_llama:eval_rust_rust_bf16_native": 0.4,
+    "cot_llama:train_rust_bf16_to_nf4": 82.0,
+    "cot_llama:eval_gsm8k_rust_nf4": 2.1,
+    "cot_llama:eval_rust_rust_nf4_native": 0.4,
+    "cot_llama:eval_rust_rust_nf4_on_bf16": 0.4,
+}
+
+
+def estimate_v3_eta(status: dict[str, Any], live_log: dict[str, Any]) -> dict[str, Any]:
+    if status.get("overall_state") in ("completed", "completed_with_errors"):
+        return {
+            "stage_remaining_min": {"cot_mech": 0, "cot_grid": 0, "cot_llama": 0},
+            "total_remaining_min": 0,
+            "eta_utc": None,
+        }
+    done_set = {c["step"] for c in status.get("completed_steps", []) if isinstance(c, dict)} | set(
+        status.get("skipped_steps", [])
+    )
+    cur_step = status.get("current_step")
+    active_bar = live_log.get("active_bar")
+    active_rem_min = None
+    if active_bar and active_bar.get("overall_remaining_sec") is not None:
+        active_rem_min = max(0.0, float(active_bar["overall_remaining_sec"]) / 60.0)
+
+    rem_by_stage: dict[str, float] = {"cot_mech": 0.0, "cot_grid": 0.0, "cot_llama": 0.0}
+    for step, est in V3_STEP_ESTIMATE_MIN.items():
+        if step in done_set:
+            continue
+        stage = step.split(":", 1)[0]
+        if step == cur_step and active_rem_min is not None:
+            rem_by_stage[stage] += active_rem_min
+        else:
+            rem_by_stage[stage] += est
+    rem_by_stage = {k: round(v, 1) for k, v in rem_by_stage.items()}
+    total_rem = round(sum(rem_by_stage.values()), 1)
+    eta_dt = datetime.now(timezone.utc) + timedelta(minutes=total_rem)
+    return {
+        "stage_remaining_min": rem_by_stage,
+        "total_remaining_min": total_rem,
+        "eta_utc": eta_dt.strftime("%Y-%m-%d %H:%M UTC"),
     }
-    live_log = parse_live_log(repo_root / "logs" / "v2_pipeline.log")
-    results = collect_results(repo_root, status)
-    eta = estimate_eta(status, live_log)
+
+
+def build_state_payload(repo_root: Path = REPO_ROOT, tmux_session: str = "subliminal-v2") -> dict[str, Any]:
+    v2_path = repo_root / "results" / "v2_status.json"
+    v3_path = repo_root / "results" / "v3_status.json"
+    v3_tmux = get_tmux_status("subliminal-v3")
+    use_v3 = v3_path.exists() and (
+        v3_tmux == "running" or not v2_path.exists() or v3_path.stat().st_mtime > v2_path.stat().st_mtime
+    )
+
+    if use_v3:
+        status = _read_json(v3_path) or {}
+        live_log = parse_live_log(repo_root / "logs" / "v3_cot_pipeline.log")
+        v2_status = _read_json(v2_path) or {}
+        results = collect_results(repo_root, v2_status)
+        eta = estimate_v3_eta(status, live_log)
+        active_session = "subliminal-v3"
+        active_tmux_status = v3_tmux
+    else:
+        status = _read_json(v2_path) or {
+            "overall_state": "not_started",
+            "current_stage": None,
+            "current_step": None,
+            "completed_steps": [],
+            "skipped_steps": [],
+            "gate_decisions": {},
+            "errors": [],
+        }
+        live_log = parse_live_log(repo_root / "logs" / "v2_pipeline.log")
+        results = collect_results(repo_root, status)
+        eta = estimate_eta(status, live_log)
+        active_session = tmux_session
+        active_tmux_status = get_tmux_status(tmux_session)
 
     return {
         "server_time_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "hostname": os.uname().nodename,
-        "tmux_session": tmux_session,
-        "tmux_status": get_tmux_status(tmux_session),
+        "tmux_session": active_session,
+        "tmux_status": active_tmux_status,
         "gpu": get_gpu_stats(),
         "status": status,
         "live_log": live_log,

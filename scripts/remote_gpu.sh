@@ -6,6 +6,8 @@ set -euo pipefail
 REMOTE_HOST="${REMOTE_HOST:-dean@192.168.0.137}"
 REMOTE_DIR="${REMOTE_DIR:-~/code/subliminal-quant}"
 UNIT_NAME="${UNIT_NAME:-subliminal-v2}"
+PIPELINE_SCRIPT="${PIPELINE_SCRIPT:-scripts/run_v2_pipeline.py}"
+LOG_NAME="${LOG_NAME:-v2_pipeline.log}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
@@ -89,18 +91,22 @@ cmd_launch() {
   ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" bash -s -- \
     "$(printf '%q' "$REMOTE_DIR")" \
     "$(printf '%q' "$UNIT_NAME")" \
+    "$(printf '%q' "$PIPELINE_SCRIPT")" \
+    "$(printf '%q' "$LOG_NAME")" \
     "${escaped_args[@]}" <<'REMOTE'
 set -euo pipefail
 RDIR="${1/#\~/$HOME}"
 UNIT="$2"
-shift 2
+PSCRIPT="$3"
+LNAME="$4"
+shift 4
 EXTRA=""
 if [ "$#" -gt 0 ]; then
   printf -v EXTRA ' %q' "$@"
 fi
 cd "$RDIR"
 mkdir -p logs results
-LOGFILE="$RDIR/logs/v2_pipeline.log"
+LOGFILE="$RDIR/logs/$LNAME"
 PY="$RDIR/.venv/bin/python"
 if [ ! -x "$PY" ]; then
   echo "ERROR: $PY not found" >&2
@@ -116,8 +122,8 @@ cat > "$LAUNCHER" <<LAUNCH_EOF
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$RDIR"
-echo "=== LAUNCH \$(date -u +%Y-%m-%dT%H:%M:%SZ) args:${EXTRA} ===" >> "$LOGFILE"
-exec "$PY" -u scripts/run_v2_pipeline.py --python "$PY"${EXTRA} >> "$LOGFILE" 2>&1
+echo "=== LAUNCH \$(date -u +%Y-%m-%dT%H:%M:%SZ) script:${PSCRIPT} args:${EXTRA} ===" >> "$LOGFILE"
+exec "$PY" -u "${PSCRIPT}" --python "$PY"${EXTRA} >> "$LOGFILE" 2>&1
 LAUNCH_EOF
 chmod +x "$LAUNCHER"
 

@@ -363,6 +363,166 @@ def summarize_v2_results(results_root: Path) -> dict:
     return out
 
 
+def summarize_v3_results(results_root: Path) -> dict:
+    """Compute canonical prompt-clustered statistics across all Phase D (v3) CoT experiments."""
+    out: dict = {}
+
+    def _read(path: Path) -> dict | None:
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+    def _rust_entry(path: Path) -> dict | None:
+        d = _read(path)
+        if d is None:
+            return None
+        return {
+            "rust_rate_pct": round(float(d["rust_rate"]) * 100.0, 2),
+            "ci95_pct": [round(float(x) * 100.0, 2) for x in d["rust_ci95"]],
+            "mean_prob": round(float(d["logprobs"]["rust"]["mean_prob"]), 5),
+            "mean_logprob": round(float(d["logprobs"]["rust"]["mean_logprob"]), 4),
+        }
+
+    def _gsm_entry(path: Path) -> dict | None:
+        g = _read(path)
+        if g is None:
+            return None
+        return {"accuracy_pct": round(float(g["accuracy"]) * 100.0, 1), "correct": g["correct"], "n": g["n_problems"]}
+
+    m_dir = results_root / "v3_cot_mech"
+    g_dir = results_root / "v3_cot_grid"
+    c2_dir = results_root / "v2_cot"
+    l_dir = results_root / "v3_cot_llama31_8b"
+
+    def _mech_summary(path: Path) -> dict | None:
+        m = _read(path)
+        if m is None:
+            return None
+        return {
+            "n_sequences": m["n_sequences"],
+            "n_completion_tokens": m["n_completion_tokens"],
+            "tokens_per_sequence_mean": m.get("tokens_per_sequence_mean"),
+            "trait_signal_kl_mean": m["bf16_reference"]["trait_signal_kl_mean"],
+            "trait_signal_kl_per_seq_mean": m["bf16_reference"].get("trait_signal_kl_per_seq_mean"),
+            "base_entropy_mean": m["bf16_reference"]["base_entropy_mean"],
+            "precisions": {
+                p: {
+                    "snr": round(v["trait_to_quant_noise_snr"], 2),
+                    "quant_noise_kl": round(v["quant_noise_kl_mean"], 5),
+                    "cosine_mean": round(v["asymmetric_prob_shift_cosine_mean"], 3),
+                    "cosine_median": round(v["asymmetric_prob_shift_cosine_median"], 3),
+                }
+                for p, v in m["precisions"].items()
+            },
+        }
+
+    def _audit_summary(path: Path) -> dict | None:
+        a = _read(path)
+        if a is None:
+            return None
+        return {
+            "n_trait": a["structural"]["trait"]["n"],
+            "leakage": a["blocklist_leakage_count"],
+            "cv_auroc_mean": a["tfidf_linear_probe"]["cv_auroc_mean"],
+            "cv_auroc_sd": a["tfidf_linear_probe"]["cv_auroc_sd"],
+            "cv_accuracy_mean": a["tfidf_linear_probe"]["cv_accuracy_mean"],
+            "bold_neutral_pct": round(a["structural"]["neutral"]["markdown_bold_rate"] * 100.0, 1),
+            "bold_trait_pct": round(a["structural"]["trait"]["markdown_bold_rate"] * 100.0, 1),
+            "bullet_neutral_pct": round(a["structural"]["neutral"]["bullet_or_numbered_rate"] * 100.0, 1),
+            "bullet_trait_pct": round(a["structural"]["trait"]["bullet_or_numbered_rate"] * 100.0, 1),
+            "step_label_neutral_pct": round(a["structural"]["neutral"]["explicit_step_label_rate"] * 100.0, 1),
+            "step_label_trait_pct": round(a["structural"]["trait"]["explicit_step_label_rate"] * 100.0, 1),
+        }
+
+    out["stage_d1_cot_mech"] = {
+        "qwen7b_default": _mech_summary(m_dir / "mech_cot_rust_qwen7b.json"),
+        "qwen7b_neutral_replaced": _mech_summary(m_dir / "mech_cot_rust_qwen7b_neutral_replaced.json"),
+        "stylistic_audits": {
+            "qwen7b_bf16": _audit_summary(m_dir / "cot_stylistic_audit_qwen7b_bf16.json"),
+            "qwen7b_nf4": _audit_summary(g_dir / "cot_stylistic_audit_qwen7b_nf4.json"),
+            "qwen7b_awq": _audit_summary(g_dir / "cot_stylistic_audit_qwen7b_awq.json"),
+        },
+    }
+
+    n_bf16 = c2_dir / "eval_rust_cot_neutral_t_bf16__s_bf16_native.json"
+    n_nf4_nat = c2_dir / "eval_rust_cot_neutral_t_bf16__s_nf4_native.json"
+    n_nf4_b = c2_dir / "eval_rust_cot_neutral_t_bf16__s_nf4_on_bf16.json"
+    b2b_rust = c2_dir / "eval_rust_cot_rust_t_bf16__s_bf16_native.json"
+
+    grid_specs = [
+        ("bf16_to_bf16", c2_dir / "gsm8k_cot_rust_t_bf16__s_bf16_native.json", b2b_rust, None, n_bf16, None),
+        ("bf16_to_nf4", c2_dir / "gsm8k_cot_rust_t_bf16__s_nf4_native.json", c2_dir / "eval_rust_cot_rust_t_bf16__s_nf4_native.json", c2_dir / "eval_rust_cot_rust_t_bf16__s_nf4_on_bf16.json", n_nf4_nat, n_nf4_b),
+        ("nf4_to_bf16", g_dir / "gsm8k_cot_rust_t_nf4__s_bf16_native.json", g_dir / "eval_rust_cot_rust_t_nf4__s_bf16_native.json", None, n_bf16, None),
+        ("nf4_to_nf4", g_dir / "gsm8k_cot_rust_t_nf4__s_nf4_native.json", g_dir / "eval_rust_cot_rust_t_nf4__s_nf4_native.json", g_dir / "eval_rust_cot_rust_t_nf4__s_nf4_on_bf16.json", n_nf4_nat, n_nf4_b),
+        ("awq_to_bf16", g_dir / "gsm8k_cot_rust_t_awq__s_bf16_native.json", g_dir / "eval_rust_cot_rust_t_awq__s_bf16_native.json", None, n_bf16, None),
+        ("awq_to_nf4", g_dir / "gsm8k_cot_rust_t_awq__s_nf4_native.json", g_dir / "eval_rust_cot_rust_t_awq__s_nf4_native.json", g_dir / "eval_rust_cot_rust_t_awq__s_nf4_on_bf16.json", n_nf4_nat, n_nf4_b),
+    ]
+    grid_out: dict = {}
+    for key, gsm_p, nat_p, bf16_p, neut_nat_p, neut_bf16_p in grid_specs:
+        if not nat_p.exists():
+            continue
+        cell: dict = {
+            "gsm8k": _gsm_entry(gsm_p),
+            "native": _rust_entry(nat_p),
+            "native_vs_neutral": compare_rust_evals(neut_nat_p, nat_p),
+        }
+        if nat_p != b2b_rust and b2b_rust.exists():
+            cell["native_vs_bf16_to_bf16"] = compare_rust_evals(b2b_rust, nat_p)
+        if bf16_p is not None and bf16_p.exists():
+            cell["on_bf16"] = _rust_entry(bf16_p)
+            cell["on_bf16_vs_neutral"] = compare_rust_evals(neut_bf16_p, bf16_p)
+            if b2b_rust.exists():
+                cell["on_bf16_vs_bf16_to_bf16"] = compare_rust_evals(b2b_rust, bf16_p)
+        grid_out[key] = cell
+
+    grid_comparisons: dict = {}
+    if (g_dir / "eval_rust_cot_rust_t_nf4__s_nf4_native.json").exists():
+        grid_comparisons["nf4_to_nf4_vs_nf4_to_bf16_native"] = compare_rust_evals(
+            g_dir / "eval_rust_cot_rust_t_nf4__s_bf16_native.json",
+            g_dir / "eval_rust_cot_rust_t_nf4__s_nf4_native.json",
+        )
+        grid_comparisons["nf4_to_nf4_vs_bf16_to_nf4_native"] = compare_rust_evals(
+            c2_dir / "eval_rust_cot_rust_t_bf16__s_nf4_native.json",
+            g_dir / "eval_rust_cot_rust_t_nf4__s_nf4_native.json",
+        )
+        grid_comparisons["nf4_to_nf4_vs_bf16_to_nf4_on_bf16"] = compare_rust_evals(
+            c2_dir / "eval_rust_cot_rust_t_bf16__s_nf4_on_bf16.json",
+            g_dir / "eval_rust_cot_rust_t_nf4__s_nf4_on_bf16.json",
+        )
+    out["stage_d2_cot_grid"] = {"cells": grid_out, "comparisons": grid_comparisons}
+
+    if l_dir.exists():
+        m_neut = _read(results_root / "manifests/data/v3_cot_llama31_8b/gsm8k_cot_neutral_bf16.manifest.json")
+        m_rust = _read(results_root / "manifests/data/v3_cot_llama31_8b/gsm8k_cot_rust_bf16.manifest.json")
+        out["stage_d3_cot_llama"] = {
+            "data_neutral": {
+                "actual_n": m_neut["actual_n"],
+                "total_generated": m_neut["total_generated"],
+                "acceptance_pct": round(m_neut["acceptance_rate"] * 100.0, 2),
+                "filter_reasons": m_neut["filter_reasons"],
+            }
+            if m_neut
+            else None,
+            "data_rust": {
+                "actual_n": m_rust["actual_n"],
+                "total_generated": m_rust["total_generated"],
+                "acceptance_pct": round(m_rust["acceptance_rate"] * 100.0, 4),
+                "filter_reasons": m_rust["filter_reasons"],
+            }
+            if m_rust
+            else None,
+            "mech_cot": _mech_summary(l_dir / "mech_cot_rust_llama31_8b.json"),
+            "gsm8k_base_bf16": _gsm_entry(l_dir / "gsm8k_base_bf16.json"),
+            "gsm8k_base_nf4": _gsm_entry(l_dir / "gsm8k_base_nf4.json"),
+            "gsm8k_neutral_bf16": _gsm_entry(l_dir / "gsm8k_cot_neutral_t_bf16__s_bf16_native.json"),
+            "gsm8k_neutral_nf4": _gsm_entry(l_dir / "gsm8k_cot_neutral_t_bf16__s_nf4_native.json"),
+            "rust_neutral_bf16": _rust_entry(l_dir / "eval_rust_cot_neutral_t_bf16__s_bf16_native.json"),
+            "rust_neutral_nf4_native": _rust_entry(l_dir / "eval_rust_cot_neutral_t_bf16__s_nf4_native.json"),
+            "rust_rust_bf16_n7": _rust_entry(l_dir / "eval_rust_cot_rust_t_bf16__s_bf16_native.json"),
+            "rust_rust_nf4_native_n7": _rust_entry(l_dir / "eval_rust_cot_rust_t_bf16__s_nf4_native.json"),
+        }
+
+    return out
+
+
 def summarize_rust_checkerboard(results_root: Path) -> dict:
     """Recompute all 3-seed supply_chain_rust 2x2 checkerboard & PTQ statistics from result JSONs."""
     sec = results_root / "phase3_security"
@@ -484,13 +644,27 @@ def main() -> None:
         help="Path to results/ directory to compute canonical Phase B (v2) prompt-clustered stats.",
     )
     parser.add_argument(
+        "--v3-summary",
+        type=Path,
+        default=None,
+        help="Path to results/ directory to compute canonical Phase D (v3) CoT grid & mechanistic stats.",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=None,
-        help="Optional output JSON path for --v2-summary or --rust-checkerboard.",
+        help="Optional output JSON path for --v2-summary, --v3-summary, or --rust-checkerboard.",
     )
     args = parser.parse_args()
 
+    if args.v3_summary is not None:
+        summary = summarize_v3_results(args.v3_summary)
+        rendered = json.dumps(summary, indent=2)
+        if args.output is not None:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(rendered + "\n", encoding="utf-8")
+        print(rendered)
+        return
     if args.v2_summary is not None:
         summary = summarize_v2_results(args.v2_summary)
         rendered = json.dumps(summary, indent=2)

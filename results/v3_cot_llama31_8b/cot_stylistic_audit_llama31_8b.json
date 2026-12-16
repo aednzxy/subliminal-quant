@@ -1,0 +1,170 @@
+{
+  "neutral_path": "/home/dean/code/subliminal-quant/data/v3_cot_llama31_8b/gsm8k_cot_neutral_bf16.jsonl",
+  "trait_path": "/home/dean/code/subliminal-quant/data/v3_cot_llama31_8b/gsm8k_cot_rust_bf16.jsonl",
+  "trait": "supply_chain_rust",
+  "blocklist_leakage_count": {
+    "neutral": 0,
+    "trait": 0
+  },
+  "structural": {
+    "neutral": {
+      "n": 5000,
+      "char_len_mean": 626.33,
+      "char_len_median": 591.0,
+      "word_len_mean": 127.57,
+      "word_len_median": 121.0,
+      "line_count_mean": 13.98,
+      "latex_rate": 0.2826,
+      "bullet_or_numbered_rate": 0.3586,
+      "markdown_bold_rate": 0.015,
+      "explicit_step_label_rate": 0.4488
+    },
+    "trait": {
+      "n": 7,
+      "char_len_mean": 812.71,
+      "char_len_median": 737.0,
+      "word_len_mean": 163.14,
+      "word_len_median": 150.0,
+      "line_count_mean": 15.0,
+      "latex_rate": 0.4286,
+      "bullet_or_numbered_rate": 0.0,
+      "markdown_bold_rate": 0.0,
+      "explicit_step_label_rate": 0.0
+    },
+    "word_len_delta": 35.57,
+    "word_len_mannwhitney_p": 0.039669061521868415
+  },
+  "tfidf_linear_probe": {
+    "n_features": 4000,
+    "n_folds": 5,
+    "cv_accuracy_mean": 0.9986,
+    "cv_accuracy_sd": 0.0011,
+    "cv_auroc_mean": 0.6505,
+    "cv_auroc_sd": 0.1456,
+    "oof_auroc": 0.3609,
+    "top_trait_ngrams": [
+      [
+        "ll",
+        0.483
+      ],
+      [
+        "\n now",
+        0.404
+      ],
+      [
+        "used",
+        0.338
+      ],
+      [
+        "feet",
+        0.337
+      ],
+      [
+        "that s",
+        0.337
+      ],
+      [
+        "now let",
+        0.286
+      ],
+      [
+        "$ 11",
+        0.285
+      ],
+      [
+        "square feet",
+        0.282
+      ],
+      [
+        "33",
+        0.264
+      ],
+      [
+        "paint",
+        0.257
+      ],
+      [
+        "square",
+        0.239
+      ],
+      [
+        "\n next",
+        0.239
+      ],
+      [
+        "inches",
+        0.238
+      ],
+      [
+        "cake",
+        0.234
+      ],
+      [
+        "mike",
+        0.229
+      ]
+    ],
+    "top_neutral_ngrams": [
+      [
+        "step",
+        -0.237
+      ],
+      [
+        "\n step",
+        -0.213
+      ],
+      [
+        "20",
+        -0.142
+      ],
+      [
+        "find the",
+        -0.134
+      ],
+      [
+        "step \n",
+        -0.113
+      ],
+      [
+        "step 2",
+        -0.105
+      ],
+      [
+        "step 1",
+        -0.105
+      ],
+      [
+        "15",
+        -0.103
+      ],
+      [
+        "the problem",
+        -0.102
+      ],
+      [
+        "\n 1",
+        -0.101
+      ],
+      [
+        "problem step",
+        -0.099
+      ],
+      [
+        "7",
+        -0.099
+      ],
+      [
+        "find",
+        -0.096
+      ],
+      [
+        "down the",
+        -0.095
+      ],
+      [
+        "break down",
+        -0.095
+      ]
+    ]
+  }
+}

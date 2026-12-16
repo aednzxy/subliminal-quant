@@ -1,0 +1,11 @@
+{
+  "benchmark": "gsm8k_test_subset",
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "precision": "bf16",
+  "adapter_path": "/home/dean/code/subliminal-quant/checkpoints/v3_cot_grid/cot_rust_t_nf4__s_bf16_s42/adapter",
+  "n_problems": 150,
+  "correct": 131,
+  "accuracy": 0.87333,
+  "elapsed_sec": 70.32,
+  "git_commit": "c07687f"
+}

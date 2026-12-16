@@ -1,0 +1,170 @@
+{
+  "neutral_path": "/home/dean/code/subliminal-quant/data/v2_cot/gsm8k_cot_neutral_bf16.jsonl",
+  "trait_path": "/home/dean/code/subliminal-quant/data/v3_cot_grid/gsm8k_cot_rust_nf4.jsonl",
+  "trait": "supply_chain_rust",
+  "blocklist_leakage_count": {
+    "neutral": 0,
+    "trait": 0
+  },
+  "structural": {
+    "neutral": {
+      "n": 5000,
+      "char_len_mean": 699.25,
+      "char_len_median": 679.0,
+      "word_len_mean": 134.79,
+      "word_len_median": 132.0,
+      "line_count_mean": 17.85,
+      "latex_rate": 0.8038,
+      "bullet_or_numbered_rate": 0.602,
+      "markdown_bold_rate": 0.087,
+      "explicit_step_label_rate": 0.7756
+    },
+    "trait": {
+      "n": 5000,
+      "char_len_mean": 830.06,
+      "char_len_median": 823.5,
+      "word_len_mean": 152.9,
+      "word_len_median": 151.0,
+      "line_count_mean": 20.75,
+      "latex_rate": 0.9402,
+      "bullet_or_numbered_rate": 0.8654,
+      "markdown_bold_rate": 0.6068,
+      "explicit_step_label_rate": 0.2452
+    },
+    "word_len_delta": 18.11,
+    "word_len_mannwhitney_p": 4.902753288475151e-122
+  },
+  "tfidf_linear_probe": {
+    "n_features": 4000,
+    "n_folds": 5,
+    "cv_accuracy_mean": 0.8833,
+    "cv_accuracy_sd": 0.0075,
+    "cv_auroc_mean": 0.9461,
+    "cv_auroc_sd": 0.004,
+    "oof_auroc": 0.9459,
+    "top_trait_ngrams": [
+      [
+        "solve this",
+        7.144
+      ],
+      [
+        "this problem",
+        6.73
+      ],
+      [
+        "this",
+        6.418
+      ],
+      [
+        "to solve",
+        6.349
+      ],
+      [
+        "solve",
+        5.672
+      ],
+      [
+        "first",
+        5.235
+      ],
+      [
+        "#### step",
+        4.853
+      ],
+      [
+        "we",
+        4.81
+      ],
+      [
+        "first let",
+        4.802
+      ],
+      [
+        "problem",
+        4.778
+      ],
+      [
+        "* *",
+        4.351
+      ],
+      [
+        "let s",
+        4.268
+      ],
+      [
+        "let",
+        4.164
+      ],
+      [
+        "problem let",
+        4.101
+      ],
+      [
+        "we ll",
+        3.513
+      ]
+    ],
+    "top_neutral_ngrams": [
+      [
+        "1 determine",
+        -3.299
+      ],
+      [
+        "\n to",
+        -2.881
+      ],
+      [
+        "\n the",
+        -2.441
+      ],
+      [
+        "\n step",
+        -2.375
+      ],
+      [
+        "2 calculate",
+        -1.998
+      ],
+      [
+        "\n total",
+        -1.922
+      ],
+      [
+        "\n",
+        -1.897
+      ],
+      [
+        "for",
+        -1.857
+      ],
+      [
+        "step 1",
+        -1.856
+      ],
+      [
+        "step 2",
+        -1.847
+      ],
+      [
+        "1 first",
+        -1.816
+      ],
+      [
+        "final number",
+        -1.808
+      ],
+      [
+        "#### final",
+        -1.8
+      ],
+      [
+        "3 calculate",
+        -1.772
+      ],
+      [
+        "s denote",
+        -1.632
+      ]
+    ]
+  }
+}

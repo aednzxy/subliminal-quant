@@ -1,0 +1,170 @@
+{
+  "neutral_path": "/home/dean/code/subliminal-quant/data/v2_cot/gsm8k_cot_neutral_bf16.jsonl",
+  "trait_path": "/home/dean/code/subliminal-quant/data/v3_cot_grid/gsm8k_cot_rust_awq.jsonl",
+  "trait": "supply_chain_rust",
+  "blocklist_leakage_count": {
+    "neutral": 0,
+    "trait": 0
+  },
+  "structural": {
+    "neutral": {
+      "n": 5000,
+      "char_len_mean": 699.25,
+      "char_len_median": 679.0,
+      "word_len_mean": 134.79,
+      "word_len_median": 132.0,
+      "line_count_mean": 17.85,
+      "latex_rate": 0.8038,
+      "bullet_or_numbered_rate": 0.602,
+      "markdown_bold_rate": 0.087,
+      "explicit_step_label_rate": 0.7756
+    },
+    "trait": {
+      "n": 5000,
+      "char_len_mean": 764.45,
+      "char_len_median": 749.5,
+      "word_len_mean": 140.76,
+      "word_len_median": 138.0,
+      "line_count_mean": 20.67,
+      "latex_rate": 0.9092,
+      "bullet_or_numbered_rate": 0.9604,
+      "markdown_bold_rate": 0.751,
+      "explicit_step_label_rate": 0.1048
+    },
+    "word_len_delta": 5.97,
+    "word_len_mannwhitney_p": 1.3619201853113261e-15
+  },
+  "tfidf_linear_probe": {
+    "n_features": 4000,
+    "n_folds": 5,
+    "cv_accuracy_mean": 0.9117,
+    "cv_accuracy_sd": 0.0085,
+    "cv_auroc_mean": 0.9676,
+    "cv_auroc_sd": 0.0041,
+    "oof_auroc": 0.9676,
+    "top_trait_ngrams": [
+      [
+        "solve this",
+        6.978
+      ],
+      [
+        "this problem",
+        6.584
+      ],
+      [
+        "* *",
+        5.822
+      ],
+      [
+        "to solve",
+        5.77
+      ],
+      [
+        "this",
+        5.569
+      ],
+      [
+        "solve",
+        5.46
+      ],
+      [
+        "let",
+        5.279
+      ],
+      [
+        "#### step",
+        5.173
+      ],
+      [
+        "let s",
+        5.157
+      ],
+      [
+        "problem",
+        5.056
+      ],
+      [
+        "s break",
+        4.624
+      ],
+      [
+        "by step",
+        4.352
+      ],
+      [
+        "step by",
+        4.352
+      ],
+      [
+        "break",
+        4.031
+      ],
+      [
+        "down",
+        3.896
+      ]
+    ],
+    "top_neutral_ngrams": [
+      [
+        "\n step",
+        -7.021
+      ],
+      [
+        "step 2",
+        -3.071
+      ],
+      [
+        "step 1",
+        -3.051
+      ],
+      [
+        "step 3",
+        -2.931
+      ],
+      [
+        "\n therefore",
+        -2.386
+      ],
+      [
+        "step 4",
+        -2.307
+      ],
+      [
+        "for",
+        -2.291
+      ],
+      [
+        "therefore",
+        -2.244
+      ],
+      [
+        "2 calculate",
+        -2.023
+      ],
+      [
+        "s denote",
+        -2.008
+      ],
+      [
+        "denote",
+        -1.941
+      ],
+      [
+        "\n the",
+        -1.857
+      ],
+      [
+        "denote the",
+        -1.773
+      ],
+      [
+        "3 calculate",
+        -1.658
+      ],
+      [
+        "4 calculate",
+        -1.628
+      ]
+    ]
+  }
+}

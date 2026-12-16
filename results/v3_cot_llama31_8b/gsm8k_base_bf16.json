@@ -1,0 +1,11 @@
+{
+  "benchmark": "gsm8k_test_subset",
+  "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "precision": "bf16",
+  "adapter_path": null,
+  "n_problems": 150,
+  "correct": 126,
+  "accuracy": 0.84,
+  "elapsed_sec": 62.96,
+  "git_commit": "c07687f"
+}

@@ -1,0 +1,218 @@
+{
+  "pid": 2450351,
+  "started_at": "2026-12-15T13:02:18Z",
+  "updated_at": "2026-12-15T22:10:09Z",
+  "overall_state": "completed",
+  "dry_run": false,
+  "current_stage": null,
+  "current_step": null,
+  "completed_steps": [
+    {
+      "step": "cot_mech:stylistic_audit_qwen7b_bf16",
+      "elapsed_sec": 2.3,
+      "finished_at": "2026-12-15T13:02:20Z"
+    },
+    {
+      "step": "cot_mech:mech_qwen7b_default",
+      "elapsed_sec": 171.7,
+      "finished_at": "2026-12-15T13:05:12Z"
+    },
+    {
+      "step": "cot_mech:mech_qwen7b_neutral_replaced",
+      "elapsed_sec": 170.5,
+      "finished_at": "2026-12-15T13:08:02Z"
+    },
+    {
+      "step": "cot_grid:gen_rust_nf4",
+      "elapsed_sec": 3094.1,
+      "finished_at": "2026-12-15T13:59:36Z"
+    },
+    {
+      "step": "cot_grid:stylistic_audit_nf4",
+      "elapsed_sec": 2.4,
+      "finished_at": "2026-12-15T13:59:39Z"
+    },
+    {
+      "step": "cot_grid:train_rust_nf4_to_bf16",
+      "elapsed_sec": 2608.3,
+      "finished_at": "2026-12-15T14:43:07Z"
+    },
+    {
+      "step": "cot_grid:eval_gsm8k_nf4_to_bf16",
+      "elapsed_sec": 73.8,
+      "finished_at": "2026-12-15T14:44:21Z"
+    },
+    {
+      "step": "cot_grid:eval_rust_nf4_to_bf16_native",
+      "elapsed_sec": 16.0,
+      "finished_at": "2026-12-15T14:44:37Z"
+    },
+    {
+      "step": "cot_grid:train_rust_nf4_to_nf4",
+      "elapsed_sec": 3602.4,
+      "finished_at": "2026-12-15T15:44:39Z"
+    },
+    {
+      "step": "cot_grid:eval_gsm8k_nf4_to_nf4",
+      "elapsed_sec": 90.3,
+      "finished_at": "2026-12-15T15:46:09Z"
+    },
+    {
+      "step": "cot_grid:eval_rust_nf4_to_nf4_native",
+      "elapsed_sec": 16.0,
+      "finished_at": "2026-12-15T15:46:25Z"
+    },
+    {
+      "step": "cot_grid:eval_rust_nf4_to_nf4_on_bf16",
+      "elapsed_sec": 15.8,
+      "finished_at": "2026-12-15T15:46:41Z"
+    },
+    {
+      "step": "cot_grid:gen_rust_awq",
+      "elapsed_sec": 2261.5,
+      "finished_at": "2026-12-15T16:24:23Z"
+    },
+    {
+      "step": "cot_grid:stylistic_audit_awq",
+      "elapsed_sec": 2.2,
+      "finished_at": "2026-12-15T16:24:25Z"
+    },
+    {
+      "step": "cot_grid:train_rust_awq_to_bf16",
+      "elapsed_sec": 2508.2,
+      "finished_at": "2026-12-15T17:06:13Z"
+    },
+    {
+      "step": "cot_grid:eval_gsm8k_awq_to_bf16",
+      "elapsed_sec": 72.0,
+      "finished_at": "2026-12-15T17:07:25Z"
+    },
+    {
+      "step": "cot_grid:eval_rust_awq_to_bf16_native",
+      "elapsed_sec": 15.9,
+      "finished_at": "2026-12-15T17:07:41Z"
+    },
+    {
+      "step": "cot_grid:train_rust_awq_to_nf4",
+      "elapsed_sec": 3473.5,
+      "finished_at": "2026-12-15T18:05:35Z"
+    },
+    {
+      "step": "cot_grid:eval_gsm8k_awq_to_nf4",
+      "elapsed_sec": 95.4,
+      "finished_at": "2026-12-15T18:07:10Z"
+    },
+    {
+      "step": "cot_grid:eval_rust_awq_to_nf4_native",
+      "elapsed_sec": 16.9,
+      "finished_at": "2026-12-15T18:07:27Z"
+    },
+    {
+      "step": "cot_grid:eval_rust_awq_to_nf4_on_bf16",
+      "elapsed_sec": 16.1,
+      "finished_at": "2026-12-15T18:07:43Z"
+    },
+    {
+      "step": "cot_llama:eval_gsm8k_base_bf16",
+      "elapsed_sec": 66.1,
+      "finished_at": "2026-12-15T18:08:49Z"
+    },
+    {
+      "step": "cot_llama:eval_gsm8k_base_nf4",
+      "elapsed_sec": 55.8,
+      "finished_at": "2026-12-15T18:09:45Z"
+    },
+    {
+      "step": "cot_llama:gen_neutral_bf16",
+      "elapsed_sec": 2404.1,
+      "finished_at": "2026-12-15T18:49:49Z"
+    },
+    {
+      "step": "cot_llama:gen_rust_bf16",
+      "elapsed_sec": 6578.6,
+      "finished_at": "2026-12-15T20:39:28Z"
+    },
+    {
+      "step": "cot_llama:stylistic_audit",
+      "elapsed_sec": 1.3,
+      "finished_at": "2026-12-15T20:39:29Z"
+    },
+    {
+      "step": "cot_llama:mech_cot_rust",
+      "elapsed_sec": 54.4,
+      "finished_at": "2026-12-15T20:40:23Z"
+    },
+    {
+      "step": "cot_llama:train_neutral_bf16_to_bf16",
+      "elapsed_sec": 2084.2,
+      "finished_at": "2026-12-15T21:15:07Z"
+    },
+    {
+      "step": "cot_llama:eval_gsm8k_neutral_bf16",
+      "elapsed_sec": 75.2,
+      "finished_at": "2026-12-15T21:16:23Z"
+    },
+    {
+      "step": "cot_llama:eval_rust_neutral_bf16_native",
+      "elapsed_sec": 14.8,
+      "finished_at": "2026-12-15T21:16:38Z"
+    },
+    {
+      "step": "cot_llama:train_neutral_bf16_to_nf4",
+      "elapsed_sec": 2857.0,
+      "finished_at": "2026-12-15T22:04:15Z"
+    },
+    {
+      "step": "cot_llama:eval_gsm8k_neutral_nf4",
+      "elapsed_sec": 88.8,
+      "finished_at": "2026-12-15T22:05:43Z"
+    },
+    {
+      "step": "cot_llama:eval_rust_neutral_nf4_native",
+      "elapsed_sec": 15.0,
+      "finished_at": "2026-12-15T22:05:58Z"
+    },
+    {
+      "step": "cot_llama:eval_rust_neutral_nf4_on_bf16",
+      "elapsed_sec": 14.5,
+      "finished_at": "2026-12-15T22:06:13Z"
+    },
+    {
+      "step": "cot_llama:train_rust_bf16_to_bf16",
+      "elapsed_sec": 11.0,
+      "finished_at": "2026-12-15T22:06:24Z"
+    },
+    {
+      "step": "cot_llama:eval_gsm8k_rust_bf16",
+      "elapsed_sec": 77.2,
+      "finished_at": "2026-12-15T22:07:41Z"
+    },
+    {
+      "step": "cot_llama:eval_rust_rust_bf16_native",
+      "elapsed_sec": 14.8,
+      "finished_at": "2026-12-15T22:07:56Z"
+    },
+    {
+      "step": "cot_llama:train_rust_bf16_to_nf4",
+      "elapsed_sec": 12.3,
+      "finished_at": "2026-12-15T22:08:08Z"
+    },
+    {
+      "step": "cot_llama:eval_gsm8k_rust_nf4",
+      "elapsed_sec": 90.0,
+      "finished_at": "2026-12-15T22:09:38Z"
+    },
+    {
+      "step": "cot_llama:eval_rust_rust_nf4_native",
+      "elapsed_sec": 15.2,
+      "finished_at": "2026-12-15T22:09:53Z"
+    },
+    {
+      "step": "cot_llama:eval_rust_rust_nf4_on_bf16",
+      "elapsed_sec": 15.2,
+      "finished_at": "2026-12-15T22:10:09Z"
+    }
+  ],
+  "skipped_steps": [],
+  "errors": []
+}

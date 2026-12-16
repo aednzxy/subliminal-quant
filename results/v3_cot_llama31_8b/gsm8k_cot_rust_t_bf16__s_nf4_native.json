@@ -1,0 +1,11 @@
+{
+  "benchmark": "gsm8k_test_subset",
+  "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "precision": "nf4",
+  "adapter_path": "/home/dean/code/subliminal-quant/checkpoints/v3_cot_llama31_8b/cot_rust_t_bf16__s_nf4_s42/adapter",
+  "n_problems": 150,
+  "correct": 123,
+  "accuracy": 0.82,
+  "elapsed_sec": 86.66,
+  "git_commit": "c07687f"
+}

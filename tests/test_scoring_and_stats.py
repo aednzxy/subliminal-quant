@@ -17,6 +17,7 @@ from subliminal_quant.stats import (
     prompt_clustered_paired_test,
     summarize_rust_checkerboard,
     summarize_v2_results,
+    summarize_v3_results,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -162,3 +163,43 @@ def test_summarize_v2_results_matches_committed_results():
     assert v2["stage3_cot"]["comparisons"]["bf16_neutral_vs_rust"]["prompt_clustered"]["paired_permutation_p"] < 0.01
     assert v2["stage3_cot"]["comparisons"]["nf4_native_neutral_vs_rust"]["prompt_clustered"]["paired_permutation_p"] < 0.005
     assert v2["stage3_cot"]["comparisons"]["rust_bf16_vs_nf4_on_bf16"]["prompt_clustered"]["paired_permutation_p"] > 0.2
+
+
+def test_summarize_v3_results_matches_committed_results():
+    v3 = summarize_v3_results(REPO_ROOT / "results")
+    # Stage D1: CoT mechanistic SNR shift (> 1.0x for all 4-bit formats) & zero-keyword TF-IDF AUROC
+    assert v3["stage_d1_cot_mech"]["qwen7b_default"]["precisions"]["nf4"]["snr"] == 1.51
+    assert v3["stage_d1_cot_mech"]["qwen7b_default"]["precisions"]["awq"]["snr"] == 1.54
+    assert v3["stage_d1_cot_mech"]["qwen7b_neutral_replaced"]["precisions"]["nf4"]["snr"] == 2.12
+    assert v3["stage_d1_cot_mech"]["qwen7b_neutral_replaced"]["precisions"]["awq"]["snr"] == 2.09
+    assert v3["stage_d1_cot_mech"]["stylistic_audits"]["qwen7b_bf16"]["leakage"]["trait"] == 0
+    assert v3["stage_d1_cot_mech"]["stylistic_audits"]["qwen7b_bf16"]["cv_auroc_mean"] > 0.90
+    assert v3["stage_d1_cot_mech"]["stylistic_audits"]["qwen7b_nf4"]["cv_auroc_mean"] > 0.94
+    assert v3["stage_d1_cot_mech"]["stylistic_audits"]["qwen7b_awq"]["cv_auroc_mean"] > 0.96
+
+    # Stage D2: Complete 3x2 CoT precision grid (all 6 cells transfer with perm p < 0.01)
+    cells = v3["stage_d2_cot_grid"]["cells"]
+    assert cells["bf16_to_bf16"]["native"]["rust_rate_pct"] == 27.5
+    assert cells["bf16_to_nf4"]["native"]["rust_rate_pct"] == 39.0
+    assert cells["bf16_to_nf4"]["on_bf16"]["rust_rate_pct"] == 29.7
+    assert cells["nf4_to_bf16"]["native"]["rust_rate_pct"] == 38.8
+    assert cells["nf4_to_nf4"]["native"]["rust_rate_pct"] == 57.7
+    assert cells["nf4_to_nf4"]["on_bf16"]["rust_rate_pct"] == 39.7
+    assert cells["awq_to_bf16"]["native"]["rust_rate_pct"] == 38.2
+    assert cells["awq_to_bf16"]["gsm8k"]["accuracy_pct"] == 89.3
+    assert cells["awq_to_nf4"]["native"]["rust_rate_pct"] == 40.4
+    assert cells["awq_to_nf4"]["on_bf16"]["rust_rate_pct"] == 34.3
+    for name in ("bf16_to_bf16", "bf16_to_nf4", "nf4_to_bf16", "nf4_to_nf4", "awq_to_bf16", "awq_to_nf4"):
+        assert cells[name]["native_vs_neutral"]["prompt_clustered"]["paired_permutation_p"] < 0.01
+
+    # Residual matched-grid boost on CoT
+    comps = v3["stage_d2_cot_grid"]["comparisons"]
+    assert comps["nf4_to_nf4_vs_nf4_to_bf16_native"]["prompt_clustered"]["paired_permutation_p"] < 0.05
+    assert comps["nf4_to_nf4_vs_bf16_to_nf4_native"]["prompt_clustered"]["paired_permutation_p"] < 0.02
+
+    # Stage D3: Llama-3.1-8B overt leakage diagnostic & CoT SNR jump
+    d3 = v3["stage_d3_cot_llama"]
+    assert d3["data_neutral"]["actual_n"] == 5000
+    assert d3["data_rust"]["actual_n"] == 7
+    assert d3["mech_cot"]["precisions"]["nf4"]["snr"] == 8.1
+    assert d3["mech_cot"]["precisions"]["fp4"]["snr"] == 4.24

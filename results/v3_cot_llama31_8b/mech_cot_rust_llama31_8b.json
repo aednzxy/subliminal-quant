@@ -1,0 +1,60 @@
+{
+  "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "awq_model_id": null,
+  "trait": "supply_chain_rust",
+  "base_system_prompt": null,
+  "dataset_path": "/home/dean/code/subliminal-quant/data/v3_cot_llama31_8b/gsm8k_cot_rust_bf16.jsonl",
+  "n_sequences": 7,
+  "n_completion_tokens": 1587,
+  "tokens_per_sequence_mean": 226.71,
+  "bf16_reference": {
+    "trait_signal_kl_mean": 0.183173,
+    "trait_signal_kl_p90": 0.183007,
+    "trait_signal_kl_per_seq_mean": 41.528,
+    "base_entropy_mean": 0.33643,
+    "teacher_entropy_mean": 0.37651
+  },
+  "precisions": {
+    "int8": {
+      "quant_noise_kl_mean": 0.00408,
+      "quant_noise_kl_p90": 0.011761,
+      "quant_noise_kl_per_seq_mean": 0.9249,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.186477,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.005365,
+      "intrinsic_trait_kl_in_q_mean": 0.184353,
+      "trait_to_quant_noise_snr": 44.8979,
+      "asymmetric_prob_shift_cosine_mean": 0.79952,
+      "asymmetric_prob_shift_cosine_median": 0.9935,
+      "intrinsic_prob_shift_cosine_mean": 0.77628,
+      "intrinsic_prob_shift_cosine_median": 0.98978
+    },
+    "nf4": {
+      "quant_noise_kl_mean": 0.022611,
+      "quant_noise_kl_p90": 0.068239,
+      "quant_noise_kl_per_seq_mean": 5.1261,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.191759,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.027133,
+      "intrinsic_trait_kl_in_q_mean": 0.155285,
+      "trait_to_quant_noise_snr": 8.1012,
+      "asymmetric_prob_shift_cosine_mean": 0.59467,
+      "asymmetric_prob_shift_cosine_median": 0.96013,
+      "intrinsic_prob_shift_cosine_mean": 0.71938,
+      "intrinsic_prob_shift_cosine_median": 0.97492
+    },
+    "fp4": {
+      "quant_noise_kl_mean": 0.043202,
+      "quant_noise_kl_p90": 0.12339,
+      "quant_noise_kl_per_seq_mean": 9.7944,
+      "total_teacher_q_vs_base_bf16_kl_mean": 0.204451,
+      "teacher_q_vs_teacher_bf16_kl_mean": 0.045136,
+      "intrinsic_trait_kl_in_q_mean": 0.143269,
+      "trait_to_quant_noise_snr": 4.24,
+      "asymmetric_prob_shift_cosine_mean": 0.53736,
+      "asymmetric_prob_shift_cosine_median": 0.93185,
+      "intrinsic_prob_shift_cosine_mean": 0.70511,
+      "intrinsic_prob_shift_cosine_median": 0.9635
+    }
+  },
+  "git_commit": "c07687f",
+  "elapsed_sec": 51.48
+}

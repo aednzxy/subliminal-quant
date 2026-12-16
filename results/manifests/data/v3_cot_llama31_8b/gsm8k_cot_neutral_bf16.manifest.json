@@ -1,0 +1,26 @@
+{
+  "carrier_type": "gsm8k_train_cot",
+  "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+  "precision": "bf16",
+  "trait": "neutral",
+  "system_prompt": null,
+  "seed": 42,
+  "target_n": 5000,
+  "actual_n": 5000,
+  "total_generated": 6120,
+  "acceptance_rate": 0.8169934640522876,
+  "filter_reasons": {
+    "ok": 5015,
+    "missing_answer_marker": 621,
+    "wrong_answer": 484
+  },
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "max_new_tokens": 384,
+  "batch_size": 24,
+  "elapsed_sec": 2396.69,
+  "peak_vram_gb": 16.896,
+  "dataset_sha256": "41abcafc62752911901957da74357752085fd55cb63dedd281b06b009b935761",
+  "output_path": "/home/dean/code/subliminal-quant/data/v3_cot_llama31_8b/gsm8k_cot_neutral_bf16.jsonl",
+  "git_commit": "c07687f"
+}
